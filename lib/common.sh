@@ -47,10 +47,10 @@ run() {
   return "${PIPESTATUS[0]}"
 }
 
-# sudo_run <comando...>: como run, pero con sudo si no somos root.
 # plan <texto>: describe una acción de alto nivel (en dry-run con prefijo [dry-run]).
 plan() { if [ "$DRY_RUN" = 1 ]; then dry "$*"; else info "$*"; fi; }
 
+# sudo_run <comando...>: como run, pero con sudo si no somos root.
 sudo_run() {
   if [ "$(id -u)" -eq 0 ]; then run "$@"; else run sudo "$@"; fi
 }

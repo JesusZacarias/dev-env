@@ -1,0 +1,138 @@
+﻿<#
+.SYNOPSIS
+    Script maestro del entorno de desarrollo (Windows).
+.DESCRIPTION
+    Idempotente: instala lo que falta y actualiza lo demás. Si se ejecuta con
+    Windows PowerShell 5.1, instala PowerShell 7 y se relanza con él.
+.EXAMPLE
+    .\bootstrap.ps1 -DryRun          # sólo muestra qué haría
+    .\bootstrap.ps1                  # instalación normal
+    .\bootstrap.ps1 -Minimal         # sólo el núcleo
+    .\bootstrap.ps1 -Full            # núcleo + opcionales
+    .\bootstrap.ps1 -Mode update     # actualiza todo lo instalado
+#>
+[CmdletBinding()]
+param(
+    [ValidateSet('install', 'update')][string]$Mode = 'install',
+    [switch]$DryRun,
+    [switch]$Minimal,
+    [switch]$SkipGui,
+    [switch]$Full
+)
+$ErrorActionPreference = 'Stop'
+
+# ---------- 0. Asegurar PowerShell 7 (este bloque debe funcionar en 5.1) ----------
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    $pwsh = (Get-Command pwsh -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+    $default = Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'
+    if (-not $pwsh -and (Test-Path $default)) { $pwsh = $default }
+
+    if (-not $pwsh) {
+        if ($DryRun) {
+            Write-Host '[dry-run] winget install --id Microsoft.PowerShell -e  (y relanzar con pwsh 7)' -ForegroundColor DarkCyan
+            Write-Host '[dry-run] Continuando la simulación en Windows PowerShell 5.1...' -ForegroundColor DarkCyan
+        } else {
+            Write-Host '==> Instalando PowerShell 7...' -ForegroundColor Cyan
+            winget install --id Microsoft.PowerShell -e --source winget --accept-package-agreements --accept-source-agreements
+            if (-not (Test-Path $default)) { throw "No se encontró pwsh 7 en $default tras instalarlo." }
+            $pwsh = $default
+        }
+    }
+
+    if ($pwsh) {
+        $relaunch = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-Mode', $Mode)
+        foreach ($s in 'DryRun', 'Minimal', 'SkipGui', 'Full') { if ((Get-Variable $s).Value) { $relaunch += "-$s" } }
+        & $pwsh @relaunch
+        exit $LASTEXITCODE
+    }
+}
+
+# ---------- Inicialización ----------
+. (Join-Path $PSScriptRoot 'lib\common.ps1')
+$DevEnv.DryRun = [bool]$DryRun
+Initialize-DevEnvLog -Name "bootstrap-$Mode"
+
+if ($Minimal -and $Full) { Write-Log -Level Error '-Minimal y -Full son incompatibles.'; exit 1 }
+$profileName = if ($Minimal) { 'minimal' } elseif ($Full) { 'full' } else { 'normal' }
+
+$TotalSteps = 8
+function Write-StepHeader([int]$n, [string]$title) { Write-Log -Level Step "[$n/$TotalSteps] $title" }
+function Write-Pending([string]$phase) { Write-Log -Level Warn "Aún no implementado ($phase)." }
+
+# ---------- Pasos ----------
+
+function Step-DetectSystem {
+    Write-StepHeader 1 'Detectar sistema'
+    $info = Get-OSInfo
+    Write-Log "SO: $($info.Name) ($($info.Version)), arquitectura: $($info.Arch)"
+    Write-Log "PowerShell: $($PSVersionTable.PSVersion)  |  Modo: $Mode  |  Perfil: $profileName  |  GUI: $(-not $SkipGui)"
+    Write-Log "Repo: $($DevEnv.Root)"
+    if (Test-IsAdmin) { Write-Log -Level Warn 'Ejecutando como administrador: no es necesario; winget pedirá UAC cuando haga falta.' }
+}
+
+function Step-PackageManager {
+    Write-StepHeader 2 'Gestor de paquetes (winget)'
+    if (Test-Command winget) { Write-Log -Level Ok 'winget disponible.' }
+    else { throw 'winget no está disponible. Instala "App Installer" desde Microsoft Store y vuelve a ejecutar.' }
+}
+
+function Step-SystemPackages {
+    Write-StepHeader 3 'Capa 1: paquetes del sistema (winget)'
+    Invoke-Step "Instalar/actualizar paquetes de packages\winget.json (gui=$(-not $SkipGui), perfil=$profileName)" { Write-Pending 'Fase 3' }
+}
+
+function Step-Mise {
+    Write-StepHeader 4 'Capa 2: mise (CLIs y lenguajes)'
+    Invoke-Step 'mise install (según mise.toml)' { Write-Pending 'Fase 4' }
+}
+
+function Step-Dotfiles {
+    Write-StepHeader 5 'Capa 3: chezmoi (dotfiles)'
+    Invoke-Step "Respaldar configs y chezmoi init --apply --source $($DevEnv.Root)" { Write-Pending 'Fase 5' }
+}
+
+function Step-ClaudeCode {
+    Write-StepHeader 6 'Capa 4: Claude Code (CLAUDE.md, settings.json, skills)'
+    Invoke-Step 'Instalar/actualizar Claude Code y sincronizar ai\ -> ~\.claude\' { Write-Pending 'Fase 6' }
+}
+
+function Step-Vault {
+    Write-StepHeader 7 'Vault de Obsidian'
+    Invoke-Step 'Clonar o actualizar (git pull) el vault en $OBSIDIAN_VAULT' { Write-Pending 'Fase 7' }
+}
+
+function Step-Doctor {
+    Write-StepHeader 8 'Diagnóstico (doctor)'
+    $doctor = Join-Path $DevEnv.Root 'doctor.ps1'
+    if (Test-Path $doctor) { & $doctor } else { Write-Pending 'Fase 8' }
+}
+
+function Show-ManualChecklist {
+    Write-Log -Level Step 'Pasos manuales pendientes'
+    @(
+        'gh auth login'
+        'claude   (iniciar sesión, si no lo has hecho)'
+        'Abrir el vault en Obsidian (carpeta $OBSIDIAN_VAULT)'
+        'Obsidian -> Ajustes -> General -> Command line interface: activar'
+        'Instalar plugins: Obsidian Git, Tasks, Kanban, Calendar'
+        'Warp/WezTerm: elegir la fuente "JetBrainsMono Nerd Font"'
+    ) | ForEach-Object { Write-Log "[ ] $_" }
+}
+
+# ---------- Ejecución ----------
+try {
+    Step-DetectSystem
+    Step-PackageManager
+    Step-SystemPackages
+    Step-Mise
+    Step-Dotfiles
+    Step-ClaudeCode
+    Step-Vault
+    Step-Doctor
+    Show-ManualChecklist
+    Write-Log -Level Ok ("Terminado{0}. Log: {1}" -f ($(if ($DryRun) { ' (dry-run, no se cambió nada)' } else { '' })), $DevEnv.LogFile)
+} catch {
+    Write-Log -Level Error "$($_.Exception.Message)"
+    Write-Log -Level Error "Revisa el log: $($DevEnv.LogFile)"
+    exit 1
+}

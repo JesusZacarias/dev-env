@@ -1,0 +1,15 @@
+# Secretos: nunca al repo (los cifrados con age, *.age, sí se pueden commitear)
+.env
+.env.*
+*.key
+*.pem
+**/key.txt
+.credentials.json
+secrets/
+
+# Basura del SO / editores
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+*.log

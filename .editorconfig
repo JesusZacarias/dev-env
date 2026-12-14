@@ -1,0 +1,14 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+
+# Windows PowerShell 5.1 lee como ANSI los .ps1 sin BOM: las tildes se romperían.
+[*.{ps1,psm1}]
+charset = utf-8-bom
+end_of_line = crlf
+indent_size = 4

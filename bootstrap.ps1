@@ -23,9 +23,15 @@ $ErrorActionPreference = 'Stop'
 
 # ---------- 0. Asegurar PowerShell 7 (este bloque debe funcionar en 5.1) ----------
 if ($PSVersionTable.PSVersion.Major -lt 7) {
-    $pwsh = (Get-Command pwsh -ErrorAction SilentlyContinue | Select-Object -First 1).Source
-    $default = Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'
-    if (-not $pwsh -and (Test-Path $default)) { $pwsh = $default }
+    # winget puede instalar pwsh como MSI (Program Files) o como MSIX (alias en WindowsApps).
+    function Find-Pwsh {
+        $c = Get-Command pwsh -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($c) { return $c.Source }
+        foreach ($p in (Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'), (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\pwsh.exe')) {
+            if (Test-Path $p) { return $p }
+        }
+    }
+    $pwsh = Find-Pwsh
 
     if (-not $pwsh) {
         if ($DryRun) {
@@ -34,12 +40,13 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
         } else {
             Write-Host '==> Instalando PowerShell 7...' -ForegroundColor Cyan
             winget install --id Microsoft.PowerShell -e --source winget --accept-package-agreements --accept-source-agreements
-            if (-not (Test-Path $default)) { throw "No se encontró pwsh 7 en $default tras instalarlo." }
-            $pwsh = $default
+            $pwsh = Find-Pwsh
+            if (-not $pwsh) { throw 'No se encontró pwsh 7 tras instalarlo. Abre una terminal nueva y vuelve a ejecutar.' }
         }
     }
 
     if ($pwsh) {
+        [Console]::OutputEncoding = [Text.Encoding]::UTF8   # para que las tildes de pwsh 7 se vean bien aquí
         $relaunch = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-Mode', $Mode)
         foreach ($s in 'DryRun', 'Minimal', 'SkipGui', 'Full') { if ((Get-Variable $s).Value) { $relaunch += "-$s" } }
         & $pwsh @relaunch

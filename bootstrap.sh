@@ -12,6 +12,7 @@ set -euo pipefail
 
 DEV_ENV_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$DEV_ENV_ROOT/lib/common.sh"
+. "$DEV_ENV_ROOT/lib/packages.sh"
 
 MODE=install; MINIMAL=0; FULL=0; SKIP_GUI=0
 
@@ -55,17 +56,20 @@ step_detect() {
 step_package_manager() {
   header 2 "Gestor de paquetes"
   case "$OS" in
-    macos)  if has brew; then ok "Homebrew disponible."; else plan "instalar Homebrew"; pending "Fase 3"; fi ;;
-    debian) ok "apt (Debian/Ubuntu)"; [ "$SKIP_GUI" = 0 ] && { plan "asegurar flatpak + Flathub"; pending "Fase 3"; } ;;
-    fedora) ok "dnf (Fedora)";        [ "$SKIP_GUI" = 0 ] && { plan "asegurar flatpak + Flathub"; pending "Fase 3"; } ;;
+    macos)  install_brew ;;
+    debian|fedora)
+      ok "$([ "$OS" = debian ] && echo apt || echo dnf) disponible (flatpak se instala en la capa 1)."
+      if [ "$(id -u)" -ne 0 ] && [ "$DRY_RUN" = 0 ]; then
+        has sudo || die "Se necesita sudo para instalar paquetes del sistema."
+        sudo -v || die "No se pudo obtener sudo."   # pide la contraseña una vez al principio
+      fi ;;
   esac
   return 0
 }
 
 step_system_packages() {
   header 3 "Capa 1: paquetes del sistema ($OS)"
-  plan "añadir repos de terceros e instalar packages/ (perfil=$PROFILE, gui=$([ "$SKIP_GUI" = 1 ] && echo no || echo sí))"
-  pending "Fase 3"
+  install_layer1
 }
 
 step_mise()   { header 4 "Capa 2: mise (CLIs y lenguajes)"; plan "mise install (según mise.toml)"; pending "Fase 4"; }

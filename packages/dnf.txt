@@ -1,0 +1,19 @@
+# Capa 1 en Fedora. Mismo formato que apt.txt: <grupo> <gui> <paquete>
+# TODO: verificar en Fedora (no probado aún en ese SO).
+core - git
+core - curl
+core - wget
+core - gnupg2
+core - unzip
+core - xz
+core - fontconfig
+core - gcc
+core - make
+core - mise              # repo: mise.jdx.dev
+core - gh                # repo: cli.github.com
+core gui flatpak
+core gui warp-terminal   # repo: releases.warp.dev
+core gui wezterm         # repo: copr wezfurlong/wezterm-nightly
+core gui code            # repo: packages.microsoft.com
+extra - btop
+full - podman

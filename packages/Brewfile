@@ -1,0 +1,29 @@
+# Capa 1 en macOS.  Uso: brew bundle --file=packages/Brewfile
+# El bootstrap pasa: DEV_ENV_TIER=minimal|normal|full  y  DEV_ENV_SKIP_GUI=1
+# TODO: verificar en macOS (nombres de fórmulas/casks no probados aún en ese SO).
+tier = ENV.fetch("DEV_ENV_TIER", "normal")
+gui  = ENV["DEV_ENV_SKIP_GUI"] != "1"
+
+brew "git"
+brew "gh"
+brew "mise"
+brew "chezmoi"
+brew "btop" unless tier == "minimal"
+
+if gui
+  cask "warp"
+  cask "wezterm"
+  cask "obsidian"
+  cask "visual-studio-code"
+  cask "font-jetbrains-mono-nerd-font"
+end
+
+if tier == "full"
+  brew "podman"
+  brew "ollama"
+  if gui
+    cask "podman-desktop"
+    cask "espanso"
+    cask "zed"
+  end
+end

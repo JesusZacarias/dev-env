@@ -1,0 +1,6 @@
+# Apps de Flathub. Formato: <grupo> <distros> <app-id>
+#   distros: debian, fedora o all (separadas por coma)
+# Obsidian: en Debian se usa el .deb oficial (ver lib/packages.sh); en Fedora, Flatpak.
+# TODO: verificar en Fedora que el Obsidian CLI (Ajustes -> General) funciona con Flatpak;
+#       si no, cambiar a AppImage oficial.
+core fedora md.obsidian.Obsidian

@@ -1,0 +1,22 @@
+# Capa 1 en Debian/Ubuntu. Formato: <grupo> <gui> <paquete>
+#   grupo: core (siempre) | extra (no con --minimal) | full (sólo con --full)
+#   gui:   gui = se omite con --skip-gui;  - = no es gráfico
+# Los paquetes marcados "repo:" necesitan el repo de packages/repos/apt.sh.
+# TODO: verificar en Debian/Ubuntu (no probado aún en ese SO).
+core - git
+core - curl
+core - wget
+core - ca-certificates
+core - gnupg
+core - unzip
+core - xz-utils
+core - fontconfig
+core - build-essential
+core - mise              # repo: mise.jdx.dev
+core - gh                # repo: cli.github.com
+core gui flatpak
+core gui warp-terminal   # repo: releases.warp.dev
+core gui wezterm         # repo: apt.fury.io/wez
+core gui code            # repo: packages.microsoft.com
+extra - btop
+full - podman

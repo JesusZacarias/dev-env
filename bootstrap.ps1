@@ -49,6 +49,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
 
 # ---------- Inicialización ----------
 . (Join-Path $PSScriptRoot 'lib\common.ps1')
+. (Join-Path $PSScriptRoot 'lib\packages.ps1')
 $DevEnv.DryRun = [bool]$DryRun
 Initialize-DevEnvLog -Name "bootstrap-$Mode"
 
@@ -78,7 +79,7 @@ function Step-PackageManager {
 
 function Step-SystemPackages {
     Write-StepHeader 3 'Capa 1: paquetes del sistema (winget)'
-    Invoke-Step "Instalar/actualizar paquetes de packages\winget.json (gui=$(-not $SkipGui), perfil=$profileName)" { Write-Pending 'Fase 3' }
+    Install-WingetPackages -Manifest (Join-Path $DevEnv.Root 'packages\winget.json') -Tier $profileName -SkipGui ([bool]$SkipGui)
 }
 
 function Step-Mise {

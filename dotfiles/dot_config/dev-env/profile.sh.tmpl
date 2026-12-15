@@ -1,0 +1,5 @@
+# ~/.config/dev-env/profile.sh — gestionado por dev-env (chezmoi).
+# Lo carga ~/.profile (o ~/.zprofile): aplica también a shells NO interactivas
+# (Claude Code, VS Code, tareas), donde no se ejecuta shellrc.sh.
+export OBSIDIAN_VAULT="{{ .vault }}"
+export PATH="$HOME/.local/bin:${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims:$PATH"

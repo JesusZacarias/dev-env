@@ -112,6 +112,19 @@ function Add-UserPath {
     }
 }
 
+# Asegura que un archivo contenga una línea exacta (la añade al final, con respaldo previo).
+function Add-LineToFile {
+    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string]$Line)
+    if ((Test-Path $Path) -and ((Get-Content $Path -Raw) -match [regex]::Escape($Line))) {
+        Write-Log "Ya enlazado: $Path"; return
+    }
+    Backup-Item $Path
+    Invoke-Step "Añadir a ${Path}: $Line" {
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Path) | Out-Null
+        Add-Content -Path $Path -Value "`n# dev-env`n$Line" -Encoding UTF8
+    }
+}
+
 # Copia un archivo de config del repo a su destino; si el destino existe y es distinto, lo respalda antes.
 function Install-ConfigFile {
     param([Parameter(Mandatory)][string]$Source, [Parameter(Mandatory)][string]$Destination)

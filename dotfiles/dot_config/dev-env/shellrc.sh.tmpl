@@ -1,0 +1,39 @@
+# ~/.config/dev-env/shellrc.sh — gestionado por dev-env (chezmoi). Para bash y zsh.
+# Lo carga ~/.bashrc (o ~/.zshrc). No lo edites aquí: edita
+# dotfiles/dot_config/dev-env/shellrc.sh.tmpl en el repo y ejecuta `chezmoi apply`.
+# Tus cosas personales: ~/.config/dev-env/local.sh (no se versiona).
+
+case $- in *i*) ;; *) return ;; esac   # sólo en shells interactivas
+
+export OBSIDIAN_VAULT="{{ .vault }}"
+export PATH="$HOME/.local/bin:$PATH"   # chezmoi, claude, etc.
+
+_sh=bash; [ -n "${ZSH_VERSION:-}" ] && _sh=zsh
+_has() { command -v "$1" >/dev/null 2>&1; }
+
+# mise primero: pone en el PATH las versiones de mise (node, python, rg, starship...).
+_has mise     && eval "$(mise activate $_sh)"
+_has starship && eval "$(starship init $_sh)"
+_has zoxide   && eval "$(zoxide init $_sh)"     # z <carpeta>, zi = elegir con fzf
+_has fzf      && eval "$(fzf --$_sh)"           # Ctrl+R historial, Ctrl+T archivos, Alt+C carpetas
+
+# --- Alias ---
+_has eza && alias ls='eza --icons --group-directories-first' \
+         && alias ll='eza -la --icons --group-directories-first --git' \
+         && alias lt='eza --tree --level=2 --icons'
+_has bat && alias cat='bat --paging=never'
+alias lg='lazygit'
+alias cc='claude'      # ojo: tapa el compilador `cc` sólo en la terminal interactiva
+
+# yazi con "cd al salir": y
+y() {
+  local tmp cwd
+  tmp="$(mktemp -t yazi-cwd.XXXXXX)"
+  yazi "$@" --cwd-file="$tmp"
+  cwd="$(cat -- "$tmp")"
+  [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
+  rm -f -- "$tmp"
+}
+
+[ -f "$HOME/.config/dev-env/local.sh" ] && . "$HOME/.config/dev-env/local.sh"
+unset _sh

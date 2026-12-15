@@ -8,16 +8,18 @@
 #   ./bootstrap.sh --full        núcleo + opcionales
 #   ./bootstrap.sh --skip-gui    sin apps gráficas
 #   ./bootstrap.sh update        actualiza todo lo instalado
+#   ./bootstrap.sh --yes         sin preguntas: usa valores por defecto
 set -euo pipefail
 
 DEV_ENV_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$DEV_ENV_ROOT/lib/common.sh"
 . "$DEV_ENV_ROOT/lib/packages.sh"
 . "$DEV_ENV_ROOT/lib/mise.sh"
+. "$DEV_ENV_ROOT/lib/dotfiles.sh"
 
-MODE=install; MINIMAL=0; FULL=0; SKIP_GUI=0
+MODE=install; MINIMAL=0; FULL=0; SKIP_GUI=0; ACCEPT_DEFAULTS=0
 
-usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -26,6 +28,7 @@ while [ $# -gt 0 ]; do
     --minimal)  MINIMAL=1 ;;
     --full)     FULL=1 ;;
     --skip-gui) SKIP_GUI=1 ;;
+    -y|--yes)   ACCEPT_DEFAULTS=1 ;;  # sin preguntas: valores por defecto
     --os)       shift; export DEV_ENV_FORCE_OS="${1:-}" ;;  # sólo para probar dry-run de otro SO
     -h|--help)  usage 0 ;;
     *) err "Opción desconocida: $1"; usage 1 ;;
@@ -74,7 +77,7 @@ step_system_packages() {
 }
 
 step_mise()   { header 4 "Capa 2: mise (CLIs y lenguajes)"; install_mise_tools; }
-step_dotfiles() { header 5 "Capa 3: chezmoi (dotfiles)"; plan "respaldar configs y chezmoi init --apply --source $DEV_ENV_ROOT"; pending "Fase 5"; }
+step_dotfiles() { header 5 "Capa 3: chezmoi (dotfiles)"; install_dotfiles; }
 step_claude() { header 6 "Capa 4: Claude Code (CLAUDE.md, settings.json, skills)"; plan "instalar/actualizar Claude Code y sincronizar ai/ -> ~/.claude/"; pending "Fase 6"; }
 step_vault()  { header 7 "Vault de Obsidian"; plan "clonar o actualizar el vault en \$OBSIDIAN_VAULT"; pending "Fase 7"; }
 

@@ -1,0 +1,10 @@
+{{- /*
+  Sólo Windows: guarda OBSIDIAN_VAULT como variable de entorno del usuario, para que
+  la vean también apps que no pasan por el perfil (Claude Code desde el menú, Obsidian...).
+  "run_onchange": chezmoi lo vuelve a ejecutar sólo si cambia este contenido (p. ej. la ruta).
+  En Linux/macOS queda vacío y chezmoi lo ignora.
+*/ -}}
+{{- if eq .chezmoi.os "windows" -}}
+[Environment]::SetEnvironmentVariable('OBSIDIAN_VAULT', '{{ .vault | replace "/" "\\" }}', 'User')
+Write-Host "OBSIDIAN_VAULT = {{ .vault | replace "/" "\\" }}"
+{{- end }}

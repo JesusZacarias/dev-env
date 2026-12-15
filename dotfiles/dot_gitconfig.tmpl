@@ -1,0 +1,35 @@
+# ~/.gitconfig — gestionado por dev-env (chezmoi). No lo edites aquí:
+# edita dotfiles/dot_gitconfig.tmpl en el repo y ejecuta `chezmoi apply`.
+# Ajustes sólo de esta máquina: ponlos en ~/.gitconfig.local (no se versiona).
+
+[user]
+	name = {{ .name }}
+	email = {{ .email }}
+
+[init]
+	defaultBranch = main
+
+[core]
+	editor = code --wait
+{{- /* Windows: convertir a CRLF al sacar archivos; Linux/macOS: sólo normalizar a LF al guardar. */}}
+	autocrlf = {{ if eq .chezmoi.os "windows" }}true{{ else }}input{{ end }}
+{{- /* delta sólo si está instalado (si no, git fallaría al mostrar diffs). */}}
+{{- if lookPath "delta" }}
+	pager = delta
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	navigate = true        # n / N para saltar entre archivos
+	line-numbers = true
+{{- end }}
+
+[merge]
+	conflictStyle = zdiff3
+
+[diff]
+	colorMoved = default
+
+[include]
+	path = ~/.gitconfig.local

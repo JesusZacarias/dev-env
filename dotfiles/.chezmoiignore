@@ -1,0 +1,4 @@
+{{- /* Archivos que chezmoi NO debe instalar según el SO. Rutas relativas a $HOME. */ -}}
+{{- if ne .chezmoi.os "windows" }}
+.config/powershell
+{{- end }}

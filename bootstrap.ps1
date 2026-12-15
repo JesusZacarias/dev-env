@@ -10,6 +10,7 @@
     .\bootstrap.ps1 -Minimal         # sólo el núcleo
     .\bootstrap.ps1 -Full            # núcleo + opcionales
     .\bootstrap.ps1 -Mode update     # actualiza todo lo instalado
+    .\bootstrap.ps1 -Yes            # sin preguntas: usa valores por defecto
 #>
 [CmdletBinding()]
 param(
@@ -17,7 +18,8 @@ param(
     [switch]$DryRun,
     [switch]$Minimal,
     [switch]$SkipGui,
-    [switch]$Full
+    [switch]$Full,
+    [switch]$Yes          # aceptar valores por defecto sin preguntar (nombre, email, vault)
 )
 $ErrorActionPreference = 'Stop'
 
@@ -48,7 +50,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
     if ($pwsh) {
         [Console]::OutputEncoding = [Text.Encoding]::UTF8   # para que las tildes de pwsh 7 se vean bien aquí
         $relaunch = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-Mode', $Mode)
-        foreach ($s in 'DryRun', 'Minimal', 'SkipGui', 'Full') { if ((Get-Variable $s).Value) { $relaunch += "-$s" } }
+        foreach ($s in 'DryRun', 'Minimal', 'SkipGui', 'Full', 'Yes') { if ((Get-Variable $s).Value) { $relaunch += "-$s" } }
         & $pwsh @relaunch
         exit $LASTEXITCODE
     }
@@ -58,7 +60,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
 . (Join-Path $PSScriptRoot 'lib\common.ps1')
 . (Join-Path $PSScriptRoot 'lib\packages.ps1')
 . (Join-Path $PSScriptRoot 'lib\mise.ps1')
-. (Join-Path $PSScriptRoot 'lib\mise.ps1')
+. (Join-Path $PSScriptRoot 'lib\dotfiles.ps1')
 $DevEnv.DryRun = [bool]$DryRun
 Initialize-DevEnvLog -Name "bootstrap-$Mode"
 
@@ -98,7 +100,7 @@ function Step-Mise {
 
 function Step-Dotfiles {
     Write-StepHeader 5 'Capa 3: chezmoi (dotfiles)'
-    Invoke-Step "Respaldar configs y chezmoi init --apply --source $($DevEnv.Root)" { Write-Pending 'Fase 5' }
+    Install-Dotfiles -Mode $Mode -AcceptDefaults ([bool]$Yes)
 }
 
 function Step-ClaudeCode {

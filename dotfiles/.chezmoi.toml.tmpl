@@ -1,0 +1,17 @@
+{{- /*
+  Config de chezmoi. Se genera en `chezmoi init` y guarda tus respuestas en
+  ~/.config/chezmoi/chezmoi.toml. "Once" = sólo pregunta la primera vez.
+  Para volver a preguntar: chezmoi init --prompt   (o edita ese archivo).
+  El bootstrap pasa como valores por defecto tu nombre/email actuales de git.
+*/ -}}
+{{- $name  := promptStringOnce . "name"  "Tu nombre (para git)"  (env "DEV_ENV_GIT_NAME") -}}
+{{- $email := promptStringOnce . "email" "Tu email (para git)"   (env "DEV_ENV_GIT_EMAIL") -}}
+{{- $vault := promptStringOnce . "vault" "Ruta del vault de Obsidian" (joinPath .chezmoi.homeDir "obsidian-vault") -}}
+
+# La fuente es el repo dev-env (el .chezmoiroot del repo apunta a dotfiles/).
+sourceDir = {{ .chezmoi.workingTree | quote }}
+
+[data]
+    name  = {{ $name | quote }}
+    email = {{ $email | quote }}
+    vault = {{ $vault | quote }}

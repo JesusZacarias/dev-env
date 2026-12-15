@@ -4,3 +4,7 @@
 Brewfile text eol=lf
 *.ps1  text eol=crlf
 *.psm1 text eol=crlf
+# Archivos que lee bash o chezmoi: siempre LF, incluso en un checkout de Windows.
+*.sh.tmpl      text eol=lf
+packages/*.txt text eol=lf
+.chezmoiroot   text eol=lf

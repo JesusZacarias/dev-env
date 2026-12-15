@@ -1,0 +1,5 @@
+# Herramientas opcionales de mise (sólo con -Full / --full).
+# El bootstrap lo copia a ~/.config/mise/conf.d/full.toml.
+
+[tools]
+"npm:markdownlint-cli2" = "latest"   # linter de Markdown (necesita node, ya incluido)

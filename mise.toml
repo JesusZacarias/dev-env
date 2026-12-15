@@ -1,0 +1,30 @@
+# Capa 2: CLIs y lenguajes globales, iguales en Windows, Linux y macOS.
+# El bootstrap copia este archivo a ~/.config/mise/config.toml (config global de mise).
+#
+# "latest" = última estable. Si una versión nueva rompe algo, fíjala aquí, p. ej.:
+#   ripgrep = "14.1.1"
+# y vuelve a ejecutar el bootstrap (o `mise install`).
+# Backends verificados con `mise registry` el 2026-12-14.
+# btop NO está aquí: va por apt/dnf/brew (Linux/macOS) y btop4win por winget (Windows).
+
+[tools]
+# --- Búsqueda y navegación ---
+ripgrep  = "latest"   # rg: buscar texto en archivos
+fd       = "latest"   # fd: buscar archivos por nombre
+fzf      = "latest"   # buscador difuso interactivo (Ctrl+R, Ctrl+T)
+zoxide   = "latest"   # z: saltar a carpetas frecuentes
+eza      = "latest"   # ls moderno
+bat      = "latest"   # cat con colores
+yazi     = "latest"   # explorador de archivos en terminal
+# --- Git ---
+lazygit  = "latest"   # lg: interfaz de git en terminal
+delta    = "latest"   # diffs bonitos (pager de git)
+# --- Datos / Markdown ---
+jq       = "latest"   # procesar JSON
+glow     = "latest"   # ver Markdown en terminal
+# --- Prompt ---
+starship = "latest"
+# --- Lenguajes ---
+node     = "lts"
+python   = "latest"
+uv       = "latest"   # gestor de paquetes/proyectos Python

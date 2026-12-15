@@ -57,6 +57,8 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
 # ---------- Inicialización ----------
 . (Join-Path $PSScriptRoot 'lib\common.ps1')
 . (Join-Path $PSScriptRoot 'lib\packages.ps1')
+. (Join-Path $PSScriptRoot 'lib\mise.ps1')
+. (Join-Path $PSScriptRoot 'lib\mise.ps1')
 $DevEnv.DryRun = [bool]$DryRun
 Initialize-DevEnvLog -Name "bootstrap-$Mode"
 
@@ -91,7 +93,7 @@ function Step-SystemPackages {
 
 function Step-Mise {
     Write-StepHeader 4 'Capa 2: mise (CLIs y lenguajes)'
-    Invoke-Step 'mise install (según mise.toml)' { Write-Pending 'Fase 4' }
+    Install-MiseTools -Tier $profileName
 }
 
 function Step-Dotfiles {

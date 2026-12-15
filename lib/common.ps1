@@ -99,6 +99,32 @@ function Update-SessionPath {
     $env:Path = "$machine;$user"
 }
 
+# Añade una carpeta al PATH del usuario (persistente) y a la sesión actual. Idempotente.
+function Add-UserPath {
+    param([Parameter(Mandatory)][string]$Dir, [switch]$Prepend)
+    $user = [Environment]::GetEnvironmentVariable('Path', 'User')
+    $parts = @($user -split ';' | Where-Object { $_ })
+    if ($parts -contains $Dir) { Write-Log "PATH de usuario ya contiene $Dir"; return }
+    Invoke-Step "Añadir al PATH de usuario: $Dir" {
+        $new = if ($Prepend) { @($Dir) + $parts } else { $parts + @($Dir) }
+        [Environment]::SetEnvironmentVariable('Path', ($new -join ';'), 'User')
+        $env:Path = if ($Prepend) { "$Dir;$env:Path" } else { "$env:Path;$Dir" }
+    }
+}
+
+# Copia un archivo de config del repo a su destino; si el destino existe y es distinto, lo respalda antes.
+function Install-ConfigFile {
+    param([Parameter(Mandatory)][string]$Source, [Parameter(Mandatory)][string]$Destination)
+    if ((Test-Path $Destination) -and ((Get-FileHash $Source).Hash -eq (Get-FileHash $Destination).Hash)) {
+        Write-Log "Sin cambios: $Destination"; return
+    }
+    Backup-Item $Destination
+    Invoke-Step "Copiar $Source -> $Destination" {
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Destination) | Out-Null
+        Copy-Item -Path $Source -Destination $Destination -Force
+    }
+}
+
 # Copia un archivo/carpeta a ~/.dev-env/backups/<stamp>/ conservando su ruta relativa a $HOME.
 function Backup-Item {
     param([Parameter(Mandatory)][string]$Path)

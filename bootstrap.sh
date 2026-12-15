@@ -13,6 +13,7 @@ set -euo pipefail
 DEV_ENV_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$DEV_ENV_ROOT/lib/common.sh"
 . "$DEV_ENV_ROOT/lib/packages.sh"
+. "$DEV_ENV_ROOT/lib/mise.sh"
 
 MODE=install; MINIMAL=0; FULL=0; SKIP_GUI=0
 
@@ -72,7 +73,7 @@ step_system_packages() {
   install_layer1
 }
 
-step_mise()   { header 4 "Capa 2: mise (CLIs y lenguajes)"; plan "mise install (según mise.toml)"; pending "Fase 4"; }
+step_mise()   { header 4 "Capa 2: mise (CLIs y lenguajes)"; install_mise_tools; }
 step_dotfiles() { header 5 "Capa 3: chezmoi (dotfiles)"; plan "respaldar configs y chezmoi init --apply --source $DEV_ENV_ROOT"; pending "Fase 5"; }
 step_claude() { header 6 "Capa 4: Claude Code (CLAUDE.md, settings.json, skills)"; plan "instalar/actualizar Claude Code y sincronizar ai/ -> ~/.claude/"; pending "Fase 6"; }
 step_vault()  { header 7 "Vault de Obsidian"; plan "clonar o actualizar el vault en \$OBSIDIAN_VAULT"; pending "Fase 7"; }

@@ -94,6 +94,7 @@ function Step-PackageManager {
 function Step-SystemPackages {
     Write-StepHeader 3 'Capa 1: paquetes del sistema (winget)'
     Install-WingetPackages -Manifest (Join-Path $DevEnv.Root 'packages\winget.json') -Tier $profileName -SkipGui ([bool]$SkipGui)
+    Install-Herdr -SkipGui ([bool]$SkipGui)
 }
 
 function Step-Mise {
@@ -133,7 +134,7 @@ function Show-ManualChecklist {
         'Abrir el vault en Obsidian (carpeta $OBSIDIAN_VAULT)'
         'Obsidian -> Ajustes -> General -> Command line interface: activar'
         'Obsidian -> Complementos comunitarios: desactivar modo restringido e instalar "Git" (Vinzent), Tasks, Kanban, Calendar'
-        'Warp/WezTerm: elegir la fuente "JetBrainsMono Nerd Font"'
+        'Herdr: abrirlo desde el menú Inicio y ejecutar claude dentro'
     ) | ForEach-Object { Write-Log "[ ] $_" }
 }
 

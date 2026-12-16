@@ -36,6 +36,8 @@ need git git
 need gh "GitHub CLI"
 need mise mise
 need chezmoi chezmoi
+if [ -d "$HOME/Applications/Herdr.app" ] || [ -d /Applications/Herdr.app ] || [ -e "$HOME/.local/bin/herdr-app" ]; then pass "Herdr instalado"
+else note "Herdr no está instalado (normal con --skip-gui): curl -fsSL https://releases.herdr.dev/app/install.sh | sh"; fi
 if has gh; then
   gh auth status >/dev/null 2>&1 && pass "GitHub CLI con sesión iniciada" || note "GitHub CLI sin sesión: ejecuta gh auth login"
 fi

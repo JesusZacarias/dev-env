@@ -21,7 +21,7 @@ El entorno se monta en 4 capas, siempre en el mismo orden. Cada una depende de l
 
 | Capa | Herramienta | Qué instala o configura | Se define en |
 |---|---|---|---|
-| 1. Paquetes | winget / apt / dnf / flatpak / brew | git, gh, mise, chezmoi, fuente, terminales, Obsidian, VS Code | `packages/` |
+| 1. Paquetes | winget / apt / dnf / flatpak / brew | git, gh, mise, chezmoi, fuente, Herdr, WezTerm, Obsidian, VS Code | `packages/` |
 | 2. CLIs y lenguajes | mise | rg, fd, fzf, bat, eza, lazygit, node, python, uv… (mismas versiones en todos los SO) | `mise.toml`, `mise.full.toml` |
 | 3. Configuración | chezmoi | `.gitconfig`, perfil de shell, starship, WezTerm, variable `OBSIDIAN_VAULT` | `dotfiles/` |
 | 4. IA | Claude Code | `~/.claude/CLAUDE.md`, `settings.json`, skills | `ai/` |
@@ -36,7 +36,7 @@ Principios:
 
 ## 2. Primera instalación
 
-Los 3 comandos por SO están en el [README](../README.md#instalación-en-3-pasos). Lo que conviene saber antes:
+Los 3 comandos por SO están en el [README](../README.md#instalación). Lo que conviene saber antes:
 
 **Te hará estas preguntas** (sólo la primera vez; las guarda chezmoi):
 
@@ -55,14 +55,14 @@ Con `-Yes` / `--yes` no pregunta y usa los valores por defecto.
 - **Linux:** pide la contraseña de `sudo` una vez al principio.
 - **macOS:** instala Homebrew si no está (pide la contraseña).
 
-**Al terminar** muestra los pasos manuales: `gh auth login`, iniciar sesión en `claude`, abrir el vault en Obsidian e instalar sus plugins, y elegir la fuente en la terminal.
+**Al terminar** muestra los pasos manuales: `gh auth login`, iniciar sesión en `claude`, abrir el vault en Obsidian e instalar sus plugins, y abrir Herdr.
 Después **abre una terminal nueva**, para que se carguen el PATH y el perfil.
 
 ### 2.1 Procedimiento recomendado (menos errores, más rápido)
 
 Ten a mano antes de empezar:
 - Tu nombre y email de git.
-- La URL del repo de notas: `https://github.com/JesusZacarias/jesus-notas.git`.
+- La URL del repo de notas: `https://github.com/<usuario>/<repo-notas>.git`.
 - Tu cuenta de GitHub y la de Claude (para iniciar sesión).
 - Conexión estable: la primera instalación descarga varios GB (apps, node, python).
 
@@ -167,7 +167,7 @@ y qué archivos respaldaría.
 |---|---|
 | `-Minimal` / `--minimal` | Sólo el grupo `core` |
 | (ninguna) | `core` + `extra` |
-| `-Full` / `--full` | `core` + `extra` + `full` (Ollama, Podman, Espanso, Zed, herramientas de `mise.full.toml`) |
+| `-Full` / `--full` | `core` + `extra` + `full` (Ollama, Podman, herramientas de `mise.full.toml`) |
 | `-SkipGui` / `--skip-gui` | Combinable con cualquiera: omite las apps gráficas (útil en servidores o WSL) |
 
 ## 4. Uso diario
@@ -196,7 +196,7 @@ Antes conviene traer los últimos cambios del repo con `git pull`.
 ```
 
 Revisa sin cambiar nada:
-- **Capa 1:** git, gh, mise y chezmoi con sus versiones; sesión de `gh`.
+- **Capa 1:** git, gh, mise y chezmoi con sus versiones; Herdr; sesión de `gh`.
 - **Capa 2:** que no falte ninguna herramienta de mise y que estén en el PATH.
 - **Capa 3:** que los dotfiles estén al día (`chezmoi status`) y que el perfil de shell los cargue.
 - **Capa 4:** Claude Code instalado y con sesión; `CLAUDE.md` igual al del repo; `settings.json` válido.
@@ -232,6 +232,10 @@ Si el paquete necesita un repo de terceros, añádelo en `packages/repos/apt.sh`
 **Flatpak** (`packages/flatpak.txt`): `<grupo> <debian|fedora|all> <app-id>`.
 
 **macOS** (`packages/Brewfile`): `brew "paquete"` o `cask "app"`. Si es gráfico, va dentro del bloque `if gui`.
+
+**Herdr** no está en los manifiestos: se instala con su instalador oficial (`Install-Herdr` en `lib/packages.ps1`,
+`install_herdr` en `lib/packages.sh`) y después se actualiza solo. En macOS sólo funciona con Apple Silicon.
+Quitar un paquete del manifiesto no lo desinstala de las máquinas que ya lo tienen.
 
 ### 5.2 Añadir una CLI o un lenguaje (capa 2)
 
@@ -272,6 +276,7 @@ Los archivos viven en `dotfiles/` con la nomenclatura de chezmoi:
 | `ai/templates/` | `~/.claude/templates/` | Archivo a archivo |
 
 - Una skill es una carpeta con un `SKILL.md` (frontmatter `name` y `description`, y las instrucciones). Ponla en `ai/skills/<nombre>/SKILL.md`.
+- Skills incluidas: `/cargar-contexto` y `/guardar-decision` ([7.1](#71-notas-de-proyecto-y-claude)).
 - La fusión no borra claves. Si quitas un permiso de `ai/settings.json`, quítalo también a mano de `~/.claude/settings.json`.
 
 ### 5.5 Plantilla del vault
@@ -321,6 +326,24 @@ Lo que hace el paso 7 según el caso:
 3. Manual: `Ctrl+P` → *Git: Commit-and-sync*.
 
 Si el repo de notas es privado y git pide credenciales, ejecuta antes `gh auth login` (configura git para GitHub).
+
+### 7.1 Notas de proyecto y Claude
+
+Cada proyecto tiene una carpeta en el vault, con una nota principal corta y una nota por decisión:
+
+```
+10 Proyectos/
+  dev-env/
+    dev-env.md                         resumen, estado, forma de trabajo, índice de decisiones
+    Decisiones/
+      2026-12-16 Usar Herdr.md         contexto, decisión, alternativas, consecuencias
+```
+
+- Las notas se enlazan con `[[nombre]]`, así que la vista de grafo de Obsidian muestra cómo se relacionan proyectos y decisiones.
+- En Claude Code, `/cargar-contexto` lee sólo la nota principal (o la crea si no existe) y `/guardar-decision` añade una decisión.
+- Claude abre las demás notas sólo si la tarea las necesita: por eso conviene que la principal sea corta.
+- La nota se asocia al repo por el campo `repo` (URL de `origin`), que es igual en todas las máquinas.
+- Plantillas: `Plantillas/Proyecto.md` y `Plantillas/Decision.md`. Un vault que ya existía no las recibe solo: cópialas desde `vault-template/Plantillas/`.
 
 ## 8. Solución de problemas
 

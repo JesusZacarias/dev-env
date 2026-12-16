@@ -95,7 +95,7 @@ manual_checklist() {
   info "[ ] Abrir el vault en Obsidian (carpeta \$OBSIDIAN_VAULT)"
   info "[ ] Obsidian -> Ajustes -> General -> Command line interface: activar"
   info "[ ] Obsidian -> Complementos comunitarios: desactivar modo restringido e instalar \"Git\" (Vinzent), Tasks, Kanban, Calendar"
-  info "[ ] Warp/WezTerm: elegir la fuente \"JetBrainsMono Nerd Font\""
+  info "[ ] Herdr: abrirlo desde tus aplicaciones y ejecutar claude dentro"
 }
 
 # ---------- Ejecución ----------

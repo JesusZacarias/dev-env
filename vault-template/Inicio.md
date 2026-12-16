@@ -12,6 +12,11 @@ Vault creado por dev-env. Organización por carpetas (método PARA):
 | `Diario` | Notas diarias (`Ctrl+P` → "Nota diaria") |
 | `Plantillas` | Plantillas para notas nuevas |
 
+## Proyectos y Claude
+Cada proyecto tiene su carpeta en `10 Proyectos`, con una nota principal y sus decisiones, creadas con las plantillas
+`Proyecto` y `Decision`. En Claude Code, `/cargar-contexto` lee la nota del proyecto y `/guardar-decision` añade una decisión.
+Enlaza las notas con `[[nombre]]` para verlas conectadas en la vista de grafo.
+
 ## Sincronización
 El vault es un repo git. Con el plugin **Obsidian Git** se sincroniza solo; desde la terminal:
 `git pull` / `git add -A && git commit -m "notas" && git push`.

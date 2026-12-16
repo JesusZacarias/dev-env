@@ -1,4 +1,4 @@
-﻿# lib/packages.ps1 — Capa 1 en Windows: instala/actualiza los paquetes de packages\winget.json.
+﻿# lib/packages.ps1 — Capa 1 en Windows: instala/actualiza los paquetes de packages\winget.json, más Herdr.
 # Requiere lib\common.ps1 cargado antes.
 
 # Códigos de salida de winget (verificados)
@@ -53,4 +53,20 @@ function Install-WingetPackages {
     }
     Update-SessionPath
     if ($failed) { throw "Fallaron: $($failed -join ', '). Corrige y vuelve a ejecutar (es idempotente)." }
+}
+
+# Herdr (app para trabajar con agentes): no está en winget, usa su instalador oficial, que verifica el SHA-256.
+# Si falla, sólo avisa: el resto del entorno no depende de él. Después se actualiza solo.
+function Install-Herdr {
+    param([bool]$SkipGui = $false)
+    if ($SkipGui) { Write-Log '– Herdr: GUI omitida por -SkipGui'; return }
+    $exe = Join-Path $env:LOCALAPPDATA 'Programs\herdr-app\herdr-app.exe'
+    if (Test-Path $exe) { Write-Log -Level Ok 'Herdr presente (se actualiza solo).'; return }
+    try {
+        Invoke-Step 'Instalar Herdr (instalador oficial: irm https://releases.herdr.dev/app/install.ps1 | iex)' {
+            Invoke-RestMethod https://releases.herdr.dev/app/install.ps1 | Invoke-Expression
+            if (-not (Test-Path $exe)) { throw "no se encontró $exe tras instalar" }
+            Write-Log -Level Ok 'Herdr listo.'
+        }
+    } catch { Write-Log -Level Warn "Herdr no se instaló: $($_.Exception.Message)" }
 }

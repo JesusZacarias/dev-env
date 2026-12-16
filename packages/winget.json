@@ -1,5 +1,5 @@
 {
-  "$comment": "Capa 1 en Windows. group: core (siempre) | extra (no en -Minimal) | full (sólo con -Full). gui: se omite con -SkipGui. enabled:false = desactivado. IDs verificados con 'winget show' el 2026-12-14.",
+  "$comment": "Capa 1 en Windows. group: core (siempre) | extra (no en -Minimal) | full (sólo con -Full). gui: se omite con -SkipGui. enabled:false = desactivado. IDs verificados con 'winget show' el 2026-12-14. Herdr no está aquí: usa su instalador oficial (lib/packages.ps1).",
   "packages": [
     { "id": "Microsoft.PowerShell",         "name": "PowerShell 7",          "group": "core",  "gui": false },
     { "id": "Git.Git",                      "name": "Git",                   "group": "core",  "gui": false },
@@ -7,16 +7,12 @@
     { "id": "jdx.mise",                     "name": "mise",                  "group": "core",  "gui": false },
     { "id": "twpayne.chezmoi",              "name": "chezmoi",               "group": "core",  "gui": false },
     { "id": "DEVCOM.JetBrainsMonoNerdFont", "name": "JetBrainsMono Nerd Font","group": "core", "gui": true  },
-    { "id": "Warp.Warp",                    "name": "Warp",                  "group": "core",  "gui": true  },
     { "id": "wez.wezterm",                  "name": "WezTerm",               "group": "core",  "gui": true  },
     { "id": "Obsidian.Obsidian",            "name": "Obsidian",              "group": "core",  "gui": true  },
     { "id": "Microsoft.VisualStudioCode",   "name": "VS Code",               "group": "core",  "gui": true  },
     { "id": "aristocratos.btop4win",        "name": "btop4win",              "group": "extra", "gui": false },
     { "id": "Ollama.Ollama",                "name": "Ollama",                "group": "full",  "gui": false },
     { "id": "RedHat.Podman",                "name": "Podman",                "group": "full",  "gui": false },
-    { "id": "RedHat.Podman-Desktop",        "name": "Podman Desktop",        "group": "full",  "gui": true  },
-    { "id": "Docker.DockerDesktop",         "name": "Docker Desktop",        "group": "full",  "gui": true,  "enabled": false },
-    { "id": "Espanso.Espanso",              "name": "Espanso",               "group": "full",  "gui": true  },
-    { "id": "ZedIndustries.Zed",            "name": "Zed",                   "group": "full",  "gui": true  }
+    { "id": "RedHat.Podman-Desktop",        "name": "Podman Desktop",        "group": "full",  "gui": true  }
   ]
 }

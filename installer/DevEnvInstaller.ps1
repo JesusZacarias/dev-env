@@ -312,8 +312,8 @@ function Initialize-Form {
     Update-ProfileHelp
 }
 function Update-ProfileHelp {
-    $ui.ProfileHelp.Text = if ($ui.RbMinimal.IsChecked) { 'Sólo lo esencial: git, gh, mise, chezmoi, CLIs, terminales, Obsidian y VS Code.' }
-        elseif ($ui.RbFull.IsChecked) { 'Todo lo normal + opcionales: Ollama, Podman, Espanso, Zed y herramientas extra de mise.' }
+    $ui.ProfileHelp.Text = if ($ui.RbMinimal.IsChecked) { 'Sólo lo esencial: git, gh, mise, chezmoi, CLIs, Herdr, WezTerm, Obsidian y VS Code.' }
+        elseif ($ui.RbFull.IsChecked) { 'Todo lo normal + opcionales: Ollama, Podman y herramientas extra de mise.' }
         else { 'Lo recomendado: lo esencial + utilidades extra (btop).' }
 }
 function Test-Form {
@@ -528,7 +528,7 @@ function Show-Results($Doc) {
                          'Obsidian → Abrir carpeta como vault → la carpeta del vault'
                          'Obsidian → Complementos comunitarios → desactivar modo restringido → instalar "Git" (Vinzent), Tasks, Kanban, Calendar'
                          'Plugin Git → Auto commit-and-sync interval: 10  ·  Pull on startup: activado'
-                         'Warp/WezTerm: fuente "JetBrainsMono Nerd Font"')) {
+                         'Herdr → ábrelo desde el menú Inicio y ejecuta claude dentro')) {
             [void]$panel.Children.Add((New-Object Windows.Controls.CheckBox -Property @{ Content = $t }))
         }
     }

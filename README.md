@@ -4,7 +4,7 @@ Mi entorno de desarrollo con IA, reproducible en **Windows, Debian/Ubuntu, Fedor
 
 | Capa | Herramienta | Qué hace |
 |---|---|---|
-| 1. Paquetes | winget / brew / apt / dnf / flatpak | Apps gráficas y dependencias base |
+| 1. Paquetes | winget / brew / apt / dnf / flatpak | Apps gráficas ([Herdr](https://herdr.dev), WezTerm, Obsidian, VS Code) y dependencias base |
 | 2. CLIs y lenguajes | [mise](https://mise.jdx.dev) | rg, fd, fzf, bat, eza, node, python… iguales en todos los SO |
 | 3. Configuración | [chezmoi](https://chezmoi.io) | Dotfiles con plantillas por SO |
 | 4. IA | Claude Code | `~/.claude/` (CLAUDE.md, settings, skills) |
@@ -53,7 +53,7 @@ git clone https://github.com/JesusZacarias/dev-env.git ~/dev-env && cd ~/dev-env
 |---|---|---|
 | `-DryRun` | `--dry-run` | Sólo muestra lo que haría |
 | `-Minimal` | `--minimal` | Sólo el núcleo |
-| `-Full` | `--full` | Núcleo + opcionales (Ollama, Docker/Podman, Espanso, Zed…) |
+| `-Full` | `--full` | Núcleo + opcionales (Ollama, Podman…) |
 | `-SkipGui` | `--skip-gui` | Sin apps gráficas |
 | `-Mode update` | `update` | Actualiza todo lo instalado |
 

@@ -146,9 +146,18 @@ install_chezmoi_linux() {
 install_full_extras_linux() {
   [ "$PROFILE" = full ] || return 0
   has ollama && [ "$MODE" != update ] || run sh -c 'curl -fsSL https://ollama.com/install.sh | sh'
-  [ "$SKIP_GUI" = 1 ] && return 0
-  has zed && [ "$MODE" != update ] || run sh -c 'curl -fsSL https://zed.dev/install.sh | sh'
-  has espanso || warn "Espanso: instalación manual (depende de X11/Wayland): https://espanso.org/docs/install/linux/"
+}
+
+# Herdr (app para trabajar con agentes): instalador oficial, que verifica el SHA-256.
+# En macOS sólo hay versión para Apple Silicon. Si falla, sólo avisa. Después se actualiza solo.
+# TODO: verificar en macOS y en Debian/Ubuntu y Fedora.
+herdr_installed() { [ -d "$HOME/Applications/Herdr.app" ] || [ -d /Applications/Herdr.app ] || [ -e "$HOME/.local/bin/herdr-app" ]; }
+install_herdr() {
+  if [ "$SKIP_GUI" = 1 ]; then info "– Herdr: GUI omitida por --skip-gui"; return 0; fi
+  if herdr_installed; then ok "Herdr presente (se actualiza solo)."; return 0; fi
+  run sh -c 'curl -fsSL https://releases.herdr.dev/app/install.sh | sh' || true
+  [ "$DRY_RUN" = 1 ] && return 0
+  if herdr_installed; then ok "Herdr listo."; else warn "Herdr no se instaló (revisa el log)."; fi
 }
 
 install_brew() {
@@ -171,4 +180,5 @@ install_layer1() {
     fedora) install_dnf;  install_flatpaks; install_nerd_font_linux; install_chezmoi_linux; install_full_extras_linux ;;
     macos)  install_brewfile ;;
   esac
+  install_herdr
 }

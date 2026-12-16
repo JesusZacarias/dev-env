@@ -15,7 +15,6 @@ core - build-essential
 core - mise              # repo: mise.jdx.dev
 core - gh                # repo: cli.github.com
 core gui flatpak
-core gui warp-terminal   # repo: releases.warp.dev
 core gui wezterm         # repo: apt.fury.io/wez
 core gui code            # repo: packages.microsoft.com
 extra - btop

@@ -2,4 +2,4 @@
 # El bootstrap lo copia a ~/.config/mise/conf.d/full.toml.
 
 [tools]
-"npm:markdownlint-cli2" = "latest"   # linter de Markdown (necesita node, ya incluido)
+# Vacío por ahora. Ejemplo:  go = "latest"

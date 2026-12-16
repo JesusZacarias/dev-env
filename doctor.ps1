@@ -51,6 +51,8 @@ Test-Need git 'git' 'winget install --id Git.Git -e'
 Test-Need gh 'GitHub CLI' 'winget install --id GitHub.cli -e'
 Test-Need mise 'mise' 'winget install --id jdx.mise -e'
 Test-Need chezmoi 'chezmoi' 'winget install --id twpayne.chezmoi -e'
+if (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\herdr-app\herdr-app.exe')) { Pass 'Herdr instalado' }
+else { Note 'Herdr no está instalado (normal con -SkipGui)' 'irm https://releases.herdr.dev/app/install.ps1 | iex' }
 if (Test-Command gh) {
     & gh auth status *> $null
     if ($LASTEXITCODE -eq 0) { Pass 'GitHub CLI con sesión iniciada' }

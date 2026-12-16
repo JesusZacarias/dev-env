@@ -16,6 +16,7 @@ DEV_ENV_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$DEV_ENV_ROOT/lib/packages.sh"
 . "$DEV_ENV_ROOT/lib/mise.sh"
 . "$DEV_ENV_ROOT/lib/dotfiles.sh"
+. "$DEV_ENV_ROOT/lib/claude.sh"
 
 MODE=install; MINIMAL=0; FULL=0; SKIP_GUI=0; ACCEPT_DEFAULTS=0
 
@@ -78,7 +79,7 @@ step_system_packages() {
 
 step_mise()   { header 4 "Capa 2: mise (CLIs y lenguajes)"; install_mise_tools; }
 step_dotfiles() { header 5 "Capa 3: chezmoi (dotfiles)"; install_dotfiles; }
-step_claude() { header 6 "Capa 4: Claude Code (CLAUDE.md, settings.json, skills)"; plan "instalar/actualizar Claude Code y sincronizar ai/ -> ~/.claude/"; pending "Fase 6"; }
+step_claude() { header 6 "Capa 4: Claude Code (CLAUDE.md, settings.json, skills)"; install_claude_code; sync_claude_config; }
 step_vault()  { header 7 "Vault de Obsidian"; plan "clonar o actualizar el vault en \$OBSIDIAN_VAULT"; pending "Fase 7"; }
 
 step_doctor() {

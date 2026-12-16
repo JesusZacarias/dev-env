@@ -61,6 +61,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
 . (Join-Path $PSScriptRoot 'lib\packages.ps1')
 . (Join-Path $PSScriptRoot 'lib\mise.ps1')
 . (Join-Path $PSScriptRoot 'lib\dotfiles.ps1')
+. (Join-Path $PSScriptRoot 'lib\claude.ps1')
 $DevEnv.DryRun = [bool]$DryRun
 Initialize-DevEnvLog -Name "bootstrap-$Mode"
 
@@ -105,7 +106,8 @@ function Step-Dotfiles {
 
 function Step-ClaudeCode {
     Write-StepHeader 6 'Capa 4: Claude Code (CLAUDE.md, settings.json, skills)'
-    Invoke-Step 'Instalar/actualizar Claude Code y sincronizar ai\ -> ~\.claude\' { Write-Pending 'Fase 6' }
+    Install-ClaudeCode -Mode $Mode
+    Sync-ClaudeConfig
 }
 
 function Step-Vault {

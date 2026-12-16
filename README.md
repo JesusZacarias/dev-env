@@ -16,7 +16,7 @@ Mi entorno de desarrollo con IA, reproducible en **Windows, Debian/Ubuntu, Fedor
 # 1. Git (si no lo tienes)
 winget install --id Git.Git -e
 # 2. Clonar
-git clone https://github.com/<usuario>/dev-env.git $HOME\dev-env; cd $HOME\dev-env
+git clone https://github.com/JesusZacarias/dev-env.git $HOME\dev-env; cd $HOME\dev-env
 # 3. Ejecutar (instala PowerShell 7 si hace falta y se relanza)
 powershell -ExecutionPolicy Bypass -File .\bootstrap.ps1
 ```
@@ -24,14 +24,14 @@ powershell -ExecutionPolicy Bypass -File .\bootstrap.ps1
 ### Debian / Ubuntu / Fedora
 ```bash
 sudo apt install -y git   # o: sudo dnf install -y git
-git clone https://github.com/<usuario>/dev-env.git ~/dev-env && cd ~/dev-env
+git clone https://github.com/JesusZacarias/dev-env.git ~/dev-env && cd ~/dev-env
 ./bootstrap.sh
 ```
 
 ### macOS
 ```bash
 xcode-select --install    # trae git
-git clone https://github.com/<usuario>/dev-env.git ~/dev-env && cd ~/dev-env
+git clone https://github.com/JesusZacarias/dev-env.git ~/dev-env && cd ~/dev-env
 ./bootstrap.sh
 ```
 

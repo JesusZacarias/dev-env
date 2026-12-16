@@ -48,9 +48,9 @@ function Install-Dotfiles {
     # 5. PSFzf: Ctrl+R / Ctrl+T con fzf en PowerShell.
     if (-not (Get-Module -ListAvailable PSFzf)) {
         Invoke-Step 'Instalar módulo PSFzf (PSGallery, usuario actual)' {
-            Install-PSResource -Name PSFzf -Scope CurrentUser -TrustRepository -Quiet
+            Install-PSResource -Name PSFzf -Repository PSGallery -Scope CurrentUser -TrustRepository -Quiet
         }
     } elseif ($Mode -eq 'update') {
-        Invoke-Step 'Actualizar módulo PSFzf' { Update-PSResource -Name PSFzf -Scope CurrentUser -TrustRepository -Quiet }
+        Invoke-Step 'Actualizar módulo PSFzf' { Update-PSResource -Name PSFzf -Repository PSGallery -Scope CurrentUser -TrustRepository -Quiet }
     } else { Write-Log 'Módulo PSFzf presente.' }
 }

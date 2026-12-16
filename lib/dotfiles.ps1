@@ -9,8 +9,9 @@ function Install-Dotfiles {
     }
 
     # Valores por defecto para las preguntas de `chezmoi init` (tu nombre/email actuales de git).
-    $env:DEV_ENV_GIT_NAME = (git config --global user.name) 2>$null
-    $env:DEV_ENV_GIT_EMAIL = (git config --global user.email) 2>$null
+    # Si ya vienen definidas (p. ej. desde el instalador gráfico), se respetan.
+    if (-not $env:DEV_ENV_GIT_NAME) { $env:DEV_ENV_GIT_NAME = (git config --global user.name) 2>$null }
+    if (-not $env:DEV_ENV_GIT_EMAIL) { $env:DEV_ENV_GIT_EMAIL = (git config --global user.email) 2>$null }
 
     $cfg = Join-Path $HOME '.config\chezmoi\chezmoi.toml'
     $initArgs = @('init', '--source', $DevEnv.Root)

@@ -23,7 +23,7 @@ export PATH="$HOME/.local/bin:${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims:$P
 need() {
   local cmd="$1" name="$2" level="${3:-fail}" ver
   if has "$cmd"; then
-    ver="$("$cmd" --version 2>/dev/null | head -n1)"
+    ver="$("$cmd" --version 2>/dev/null | head -n1 | sed 's/, commit .*$//')"
     pass "$name${ver:+: $ver}"
   elif [ "$level" = warn ]; then note "$name: no encontrado ($cmd)"
   else fail "$name: no encontrado ($cmd)"; fi

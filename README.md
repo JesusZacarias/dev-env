@@ -9,9 +9,19 @@ Mi entorno de desarrollo con IA, reproducible en **Windows, Debian/Ubuntu, Fedor
 | 3. Configuración | [chezmoi](https://chezmoi.io) | Dotfiles con plantillas por SO |
 | 4. IA | Claude Code | `~/.claude/` (CLAUDE.md, settings, skills) |
 
-## Instalación en 3 pasos
+## Instalación
 
-### Windows
+### Windows: instalador gráfico (lo más fácil)
+Descarga [`Instalar.bat`](https://github.com/JesusZacarias/dev-env/raw/main/Instalar.bat) y ábrelo con doble clic.
+Si no encuentra el repo, instala Git y lo clona en `%USERPROFILE%\dev-env`. Después abre una ventana donde:
+- rellenas tus datos (git, vault) y eliges el perfil;
+- **Simular** muestra lo que haría, sin cambiar nada; **Instalar** lo aplica;
+- ves el avance de cada paso y el log en vivo;
+- al final, el diagnóstico te dice qué falló y cómo arreglarlo, con un botón para pedir ayuda a Claude.
+
+Si ya clonaste el repo, haz doble clic en `Instalar.bat` dentro de la carpeta.
+
+### Windows: desde la terminal
 ```powershell
 # 1. Git (si no lo tienes)
 winget install --id Git.Git -e

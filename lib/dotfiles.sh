@@ -17,8 +17,9 @@ install_dotfiles() {
   fi
 
   # Valores por defecto para las preguntas de `chezmoi init` (tu nombre/email actuales de git).
-  DEV_ENV_GIT_NAME="$(git config --global user.name 2>/dev/null || true)"
-  DEV_ENV_GIT_EMAIL="$(git config --global user.email 2>/dev/null || true)"
+  # Si ya vienen definidas (p. ej. desde un instalador), se respetan.
+  DEV_ENV_GIT_NAME="${DEV_ENV_GIT_NAME:-$(git config --global user.name 2>/dev/null || true)}"
+  DEV_ENV_GIT_EMAIL="${DEV_ENV_GIT_EMAIL:-$(git config --global user.email 2>/dev/null || true)}"
   export DEV_ENV_GIT_NAME DEV_ENV_GIT_EMAIL
 
   local cfg="${XDG_CONFIG_HOME:-$HOME/.config}/chezmoi/chezmoi.toml" yes_flag=""

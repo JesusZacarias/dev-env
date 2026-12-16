@@ -22,6 +22,8 @@ param(
     [switch]$Yes          # aceptar valores por defecto sin preguntar (nombre, email, vault)
 )
 $ErrorActionPreference = 'Stop'
+# Ejecutado desde el instalador gráfico: la salida va a un pipe y debe ser UTF-8 (tildes, ✔ ✖).
+if ($env:DEV_ENV_GUI) { try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { } }
 
 # ---------- 0. Asegurar PowerShell 7 (este bloque debe funcionar en 5.1) ----------
 if ($PSVersionTable.PSVersion.Major -lt 7) {

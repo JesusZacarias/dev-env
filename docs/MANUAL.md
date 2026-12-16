@@ -4,7 +4,7 @@ Guía completa: qué hace el bootstrap, cómo usarlo día a día, cómo personal
 Para instalar por primera vez basta con el [README](../README.md).
 
 - [1. Cómo está organizado](#1-cómo-está-organizado)
-- [2. Primera instalación](#2-primera-instalación) ([procedimiento recomendado](#21-procedimiento-recomendado-menos-errores-más-rápido))
+- [2. Primera instalación](#2-primera-instalación) ([procedimiento recomendado](#21-procedimiento-recomendado-menos-errores-más-rápido) · [instalador gráfico](#22-instalador-gráfico-windows))
 - [3. Qué hace cada paso](#3-qué-hace-cada-paso)
 - [4. Uso diario](#4-uso-diario)
 - [5. Personalizar](#5-personalizar)
@@ -96,6 +96,35 @@ Ten a mano antes de empezar:
 
 **Linux y macOS (primera vez):** antes de una máquina real, puedes probar en una VM o en WSL con Ubuntu (`wsl --install -d Ubuntu`),
 usando `--skip-gui` si no hay escritorio. Lo que falle ahí se arregla en el repo antes de ir a la máquina real.
+
+### 2.2 Instalador gráfico (Windows)
+
+`Instalar.bat` (doble clic) abre una ventana que usa por debajo el mismo `bootstrap.ps1` y el mismo `doctor.ps1`.
+Funciona con el Windows PowerShell 5.1 que trae Windows, así que sirve en una máquina recién formateada.
+
+- **Descargado suelto:** si no está dentro del repo, instala Git con winget, clona el repo en `%USERPROFILE%\dev-env`
+  (o hace `git pull` si ya estaba) y abre la ventana.
+- **Pantalla 1, Configura tu entorno:**
+  - Nombre, email, carpeta y URL del vault, perfil, "sin apps gráficas" y "modo actualización".
+  - Las respuestas se pasan a chezmoi, así que no hay preguntas en la terminal.
+  - Si la máquina ya tiene configuración guardada, se muestra bloqueada y se conserva.
+  - **Simular** = `-DryRun`. **Instalar** pide confirmación. **Sólo diagnosticar** ejecuta el doctor.
+- **Pantalla 2, Progreso:**
+  - Cada paso en la barra lateral: ○ pendiente, ◐ en curso, ✔ bien, ! con avisos, ✖ falló, – no se llegó a ejecutar.
+  - Barra de avance, último mensaje, tiempo transcurrido y log en vivo.
+  - **Cancelar** detiene el proceso y sus hijos; lo ya instalado se conserva.
+- **Pantalla 3, Resultado:**
+  - Un aviso de color: verde (todo bien), amarillo (avisos), rojo (errores o la instalación se detuvo, indicando en qué paso).
+  - **Necesita atención:** cada problema con "Cómo arreglarlo" y un botón **Copiar**. Debajo, el detalle por capa.
+  - Botones: volver a diagnosticar, abrir el log, abrir el manual y **Pedir ayuda a Claude**, que abre una terminal en el repo
+    con `claude '/diagnosticar'` (si Claude Code aún no está instalado, ofrece instalarlo).
+  - Tras instalar, la lista de pasos manuales para ir marcando.
+
+Limitaciones:
+- Las ventanas de UAC de winget siguen apareciendo: acéptalas.
+- Si un repo privado pide credenciales, se abre la ventana de inicio de sesión de Git. Si no, el clonado falla en lugar
+  de quedarse esperando; en ese caso ejecuta `gh auth login` y vuelve a pulsar Instalar.
+- Linux y macOS todavía no tienen versión gráfica: usa `bootstrap.sh` (sección 2.1).
 
 ## 3. Qué hace cada paso
 
@@ -313,6 +342,8 @@ curl -fsSL https://claude.ai/install.sh | bash   # Linux/macOS
 ## 9. Estructura del repo
 
 ```
+Instalar.bat                   lanzador del instalador gráfico (Windows)
+installer/DevEnvInstaller.ps1  instalador gráfico (WPF)
 bootstrap.ps1 / bootstrap.sh   script maestro (8 pasos)
 doctor.ps1    / doctor.sh      diagnóstico (sólo lectura)
 lib/

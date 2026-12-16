@@ -9,6 +9,13 @@ Manual completo: `docs/MANUAL.md` (léelo antes de cambios grandes).
 - La lógica de cada capa está en `lib/<capa>.sh` y `lib/<capa>.ps1`. Las dos versiones deben comportarse igual:
   si cambias una, cambia la otra.
 - `doctor.sh` y `doctor.ps1` sólo leen: diagnostican cada capa.
+- `Instalar.bat` abre `installer/DevEnvInstaller.ps1`, un instalador gráfico WPF sólo para Windows, compatible con PowerShell 5.1.
+  Ejecuta `bootstrap.ps1 -Yes` (las respuestas de chezmoi llegan por las variables `DEV_ENV_GIT_NAME`, `DEV_ENV_GIT_EMAIL`,
+  `DEV_ENV_VAULT` y `DEV_ENV_VAULT_REPO`) y `doctor.ps1 -Json`. Para saber en qué paso va, lee la salida: las líneas
+  `==> [n/8]`, `✖` y `!`. Si cambias ese formato, revisa el instalador.
+- Revisar la interfaz sin hacer clic: `DEV_ENV_GUI_SHOT=<carpeta>` y `DEV_ENV_GUI_ACTION=doctor|simulate` guardan capturas
+  `config.png`, `progress.png` y `result.png` y cierran la ventana. Lánzalo con `powershell.exe -STA -File installer\DevEnvInstaller.ps1`.
+- En `doctor.ps1`, cada comprobación con aviso o error lleva una recomendación (`fix`), que el instalador muestra.
 
 ## Diagnóstico de fallos
 - Logs: `~/.dev-env/logs/bootstrap-<modo>-<fecha>.log` (el más reciente es el último por fecha).

@@ -7,6 +7,7 @@
 {{- $name  := promptStringOnce . "name"  "Tu nombre (para git)"  (env "DEV_ENV_GIT_NAME") -}}
 {{- $email := promptStringOnce . "email" "Tu email (para git)"   (env "DEV_ENV_GIT_EMAIL") -}}
 {{- $vault := promptStringOnce . "vault" "Ruta del vault de Obsidian" (joinPath .chezmoi.homeDir "obsidian-vault") -}}
+{{- $vaultRepo := promptStringOnce . "vault_repo" "URL git del vault (vacío = crear uno nuevo desde la plantilla)" "" -}}
 
 # La fuente es el repo dev-env (el .chezmoiroot del repo apunta a dotfiles/).
 sourceDir = {{ .chezmoi.workingTree | quote }}
@@ -15,3 +16,4 @@ sourceDir = {{ .chezmoi.workingTree | quote }}
     name  = {{ $name | quote }}
     email = {{ $email | quote }}
     vault = {{ $vault | quote }}
+    vault_repo = {{ $vaultRepo | quote }}

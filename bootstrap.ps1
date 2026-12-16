@@ -62,6 +62,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
 . (Join-Path $PSScriptRoot 'lib\mise.ps1')
 . (Join-Path $PSScriptRoot 'lib\dotfiles.ps1')
 . (Join-Path $PSScriptRoot 'lib\claude.ps1')
+. (Join-Path $PSScriptRoot 'lib\vault.ps1')
 $DevEnv.DryRun = [bool]$DryRun
 Initialize-DevEnvLog -Name "bootstrap-$Mode"
 
@@ -112,7 +113,7 @@ function Step-ClaudeCode {
 
 function Step-Vault {
     Write-StepHeader 7 'Vault de Obsidian'
-    Invoke-Step 'Clonar o actualizar (git pull) el vault en $OBSIDIAN_VAULT' { Write-Pending 'Fase 7' }
+    Sync-Vault
 }
 
 function Step-Doctor {

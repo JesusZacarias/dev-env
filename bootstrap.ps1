@@ -71,7 +71,6 @@ $profileName = if ($Minimal) { 'minimal' } elseif ($Full) { 'full' } else { 'nor
 
 $TotalSteps = 8
 function Write-StepHeader([int]$n, [string]$title) { Write-Log -Level Step "[$n/$TotalSteps] $title" }
-function Write-Pending([string]$phase) { Write-Log -Level Warn "Aún no implementado ($phase)." }
 
 # ---------- Pasos ----------
 
@@ -119,7 +118,9 @@ function Step-Vault {
 function Step-Doctor {
     Write-StepHeader 8 'Diagnóstico (doctor)'
     $doctor = Join-Path $DevEnv.Root 'doctor.ps1'
-    if (Test-Path $doctor) { & $doctor } else { Write-Pending 'Fase 8' }
+    if ($DevEnv.DryRun) { Write-Log -Level Dry $doctor; return }
+    & $doctor
+    if ($LASTEXITCODE -ne 0) { Write-Log -Level Warn 'El diagnóstico encontró errores (revisa arriba).' }
 }
 
 function Show-ManualChecklist {
@@ -129,7 +130,7 @@ function Show-ManualChecklist {
         'claude   (iniciar sesión, si no lo has hecho)'
         'Abrir el vault en Obsidian (carpeta $OBSIDIAN_VAULT)'
         'Obsidian -> Ajustes -> General -> Command line interface: activar'
-        'Instalar plugins: Obsidian Git, Tasks, Kanban, Calendar'
+        'Obsidian -> Complementos comunitarios: desactivar modo restringido e instalar "Git" (Vinzent), Tasks, Kanban, Calendar'
         'Warp/WezTerm: elegir la fuente "JetBrainsMono Nerd Font"'
     ) | ForEach-Object { Write-Log "[ ] $_" }
 }

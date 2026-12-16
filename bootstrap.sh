@@ -45,7 +45,6 @@ PROFILE=normal; [ "$MINIMAL" = 1 ] && PROFILE=minimal; [ "$FULL" = 1 ] && PROFIL
 log_init "bootstrap-$MODE"
 TOTAL=8
 header()  { step "[$1/$TOTAL] $2"; }
-pending() { warn "Aún no implementado ($1)."; }
 
 # ---------- Pasos ----------
 
@@ -85,7 +84,8 @@ step_vault()  { header 7 "Vault de Obsidian"; sync_vault; }
 
 step_doctor() {
   header 8 "Diagnóstico (doctor)"
-  if [ -x "$DEV_ENV_ROOT/doctor.sh" ]; then "$DEV_ENV_ROOT/doctor.sh"; else pending "Fase 8"; fi
+  [ "$DRY_RUN" = 1 ] && { dry "$DEV_ENV_ROOT/doctor.sh"; return 0; }
+  bash "$DEV_ENV_ROOT/doctor.sh" || warn "El diagnóstico encontró errores (revisa arriba)."
 }
 
 manual_checklist() {
@@ -94,7 +94,7 @@ manual_checklist() {
   info "[ ] claude   (iniciar sesión, si no lo has hecho)"
   info "[ ] Abrir el vault en Obsidian (carpeta \$OBSIDIAN_VAULT)"
   info "[ ] Obsidian -> Ajustes -> General -> Command line interface: activar"
-  info "[ ] Instalar plugins: Obsidian Git, Tasks, Kanban, Calendar"
+  info "[ ] Obsidian -> Complementos comunitarios: desactivar modo restringido e instalar \"Git\" (Vinzent), Tasks, Kanban, Calendar"
   info "[ ] Warp/WezTerm: elegir la fuente \"JetBrainsMono Nerd Font\""
 }
 

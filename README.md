@@ -47,5 +47,11 @@ git clone https://github.com/JesusZacarias/dev-env.git ~/dev-env && cd ~/dev-env
 
 Logs en `~/.dev-env/logs/`, respaldos de configs en `~/.dev-env/backups/<fecha>/`.
 
-Después de la instalación, `doctor` verifica el estado y el bootstrap muestra el checklist de pasos manuales.
+Después de la instalación, `doctor` (`.\doctor.ps1` / `./doctor.sh`) verifica el estado, y el bootstrap muestra el checklist de pasos manuales.
+
+## Si algo falla
+1. Lee el log (la ruta sale al principio y al final) y ejecuta `doctor`.
+2. Abre Claude Code en la carpeta del repo y escribe `/diagnosticar`: lee el log, encuentra la causa y propone el arreglo.
+   Si el fallo fue antes de instalar Claude Code, instálalo aparte: `irm https://claude.ai/install.ps1 | iex` (Windows) o `curl -fsSL https://claude.ai/install.sh | bash`.
+
 Más detalle en [docs/MANUAL.md](docs/MANUAL.md).

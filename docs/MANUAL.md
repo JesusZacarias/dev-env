@@ -4,7 +4,7 @@ Guía completa: qué hace el bootstrap, cómo usarlo día a día, cómo personal
 Para instalar por primera vez basta con el [README](../README.md).
 
 - [1. Cómo está organizado](#1-cómo-está-organizado)
-- [2. Primera instalación](#2-primera-instalación)
+- [2. Primera instalación](#2-primera-instalación) ([procedimiento recomendado](#21-procedimiento-recomendado-menos-errores-más-rápido))
 - [3. Qué hace cada paso](#3-qué-hace-cada-paso)
 - [4. Uso diario](#4-uso-diario)
 - [5. Personalizar](#5-personalizar)
@@ -57,6 +57,45 @@ Con `-Yes` / `--yes` no pregunta y usa los valores por defecto.
 
 **Al terminar** muestra los pasos manuales: `gh auth login`, iniciar sesión en `claude`, abrir el vault en Obsidian e instalar sus plugins, y elegir la fuente en la terminal.
 Después **abre una terminal nueva**, para que se carguen el PATH y el perfil.
+
+### 2.1 Procedimiento recomendado (menos errores, más rápido)
+
+Ten a mano antes de empezar:
+- Tu nombre y email de git.
+- La URL del repo de notas: `https://github.com/JesusZacarias/jesus-notas.git`.
+- Tu cuenta de GitHub y la de Claude (para iniciar sesión).
+- Conexión estable: la primera instalación descarga varios GB (apps, node, python).
+
+**Paso a paso:**
+
+1. **Actualiza el sistema primero** (Windows Update, `sudo apt upgrade`, `sudo dnf upgrade`, actualizaciones de macOS).
+   Evita reinicios a mitad de la instalación y fallos de dependencias.
+2. **Instala git y clona el repo** (comandos del README).
+3. **Opcional, recomendado: instala Claude Code antes que nada** e inicia sesión. Así, si algo falla, ya lo tienes para diagnosticar.
+   El bootstrap verá que está instalado y no lo repetirá.
+   ```powershell
+   irm https://claude.ai/install.ps1 | iex; claude      # Windows (abre una terminal nueva si 'claude' no aparece)
+   ```
+   ```bash
+   curl -fsSL https://claude.ai/install.sh | bash && claude   # Linux/macOS
+   ```
+4. **Inicia sesión en GitHub antes del bootstrap** si `gh` ya está instalado (si no, hazlo justo al terminar).
+   Sin credenciales, no se puede clonar el vault privado.
+5. **Simula primero:** `-DryRun` / `--dry-run`. Es obligatorio en Linux y macOS, que aún no se han probado en una máquina real:
+   revisa que los paquetes y repos que lista tengan sentido para tu sistema.
+6. **Ejecuta el bootstrap tú mismo, en una terminal normal y sin `-Yes`**, para contestar las preguntas de chezmoi
+   (sobre todo la URL del vault). No lo lances desde Claude Code: Claude no puede contestar esas preguntas,
+   ni las ventanas de UAC, ni la contraseña de `sudo`.
+7. **No lo ejecutes como administrador / root.** Pedirá permisos cuando los necesite.
+8. **Quédate cerca** los primeros minutos: winget puede abrir ventanas de UAC y Linux puede pedir `sudo` otra vez si tarda mucho.
+9. **Si falla, no empieces de cero:** lee el error, corrige y vuelve a ejecutar. Lo ya instalado no se repite.
+   Para que Claude lo diagnostique: abre `claude` en la carpeta del repo y escribe `/diagnosticar` (ver [8](#8-solución-de-problemas)).
+10. **Al terminar:** abre una terminal nueva, ejecuta `doctor` y completa el checklist de pasos manuales.
+11. **En Obsidian:** abre el vault, desactiva el modo restringido, instala el plugin **"Git"** (de Vinzent) y configúralo ([7](#7-vault-de-obsidian)).
+12. **Si arreglaste algo del repo durante la instalación**, haz commit y push. Así la siguiente máquina ya no tendrá ese error.
+
+**Linux y macOS (primera vez):** antes de una máquina real, puedes probar en una VM o en WSL con Ubuntu (`wsl --install -d Ubuntu`),
+usando `--skip-gui` si no hay escritorio. Lo que falle ahí se arregla en el repo antes de ir a la máquina real.
 
 ## 3. Qué hace cada paso
 

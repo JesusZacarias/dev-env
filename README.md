@@ -13,6 +13,8 @@ Mi entorno de desarrollo con IA, reproducible en **Windows, Debian/Ubuntu, Fedor
 
 ### Windows: instalador gráfico (lo más fácil)
 Descarga [`Instalar.bat`](https://github.com/JesusZacarias/dev-env/raw/main/Instalar.bat) y ábrelo con doble clic.
+El repo es privado: inicia sesión en GitHub en el navegador antes de descargarlo (si no, el enlace da 404).
+Cuando el `.bat` clone el repo, Git abrirá el navegador para iniciar sesión.
 Si no encuentra el repo, instala Git y lo clona en `%USERPROFILE%\dev-env`. Después abre una ventana donde:
 - rellenas tus datos (git, vault) y eliges el perfil;
 - **Simular** muestra lo que haría, sin cambiar nada; **Instalar** lo aplica;

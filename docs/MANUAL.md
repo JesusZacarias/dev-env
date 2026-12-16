@@ -4,7 +4,7 @@ Guía completa: qué hace el bootstrap, cómo usarlo día a día, cómo personal
 Para instalar por primera vez basta con el [README](../README.md).
 
 - [1. Cómo está organizado](#1-cómo-está-organizado)
-- [2. Primera instalación](#2-primera-instalación) ([procedimiento recomendado](#21-procedimiento-recomendado-menos-errores-más-rápido) · [instalador gráfico](#22-instalador-gráfico-windows))
+- [2. Primera instalación](#2-primera-instalación) ([procedimiento recomendado](#21-procedimiento-recomendado-menos-errores-más-rápido) · [instalador gráfico](#22-instalador-gráfico-windows) · [si ya tienes cosas instaladas](#23-si-la-máquina-ya-tiene-cosas-instaladas))
 - [3. Qué hace cada paso](#3-qué-hace-cada-paso)
 - [4. Uso diario](#4-uso-diario)
 - [5. Personalizar](#5-personalizar)
@@ -102,6 +102,8 @@ usando `--skip-gui` si no hay escritorio. Lo que falle ahí se arregla en el rep
 `Instalar.bat` (doble clic) abre una ventana que usa por debajo el mismo `bootstrap.ps1` y el mismo `doctor.ps1`.
 Funciona con el Windows PowerShell 5.1 que trae Windows, así que sirve en una máquina recién formateada.
 
+- **Repo privado:** para descargar `Instalar.bat` suelto, inicia sesión en GitHub en el navegador
+  (repo → `Instalar.bat` → *Download raw file*). Al clonar, Git abre el navegador para iniciar sesión (Git Credential Manager).
 - **Descargado suelto:** si no está dentro del repo, instala Git con winget, clona el repo en `%USERPROFILE%\dev-env`
   (o hace `git pull` si ya estaba) y abre la ventana.
 - **Pantalla 1, Configura tu entorno:**
@@ -125,6 +127,26 @@ Limitaciones:
 - Si un repo privado pide credenciales, se abre la ventana de inicio de sesión de Git. Si no, el clonado falla en lugar
   de quedarse esperando; en ese caso ejecuta `gh auth login` y vuelve a pulsar Instalar.
 - Linux y macOS todavía no tienen versión gráfica: usa `bootstrap.sh` (sección 2.1).
+
+### 2.3 Si la máquina ya tiene cosas instaladas
+
+El bootstrap no reinstala lo que ya existe: lo detecta, lo actualiza y lo respeta.
+
+| Ya tienes | Qué pasa |
+|---|---|
+| Git, VS Code, Obsidian, etc. | winget los detecta y sólo busca actualización. Si alguno se instaló de forma que winget no reconoce, intentará instalarlo (normalmente el instalador actualiza encima) |
+| Claude Code | Si `claude` ya funciona, no se toca; la sesión iniciada se conserva |
+| `~/.claude/CLAUDE.md` | Se **reemplaza** por el del repo (con respaldo) |
+| `~/.claude/settings.json` | Se **fusiona**: conservas tus claves y se añaden las del repo |
+| `~/.gitconfig` | Se **reemplaza** por la plantilla (con respaldo). Tus alias o ajustes propios pásalos después a `~/.gitconfig.local`, que se sigue cargando |
+| `~/.wezterm.lua`, `~/.config/starship.toml` | Se reemplazan (con respaldo) |
+| Perfil de PowerShell, `~/.bashrc`, `~/.profile` | No se reemplazan: sólo se añade una línea bajo `# dev-env` |
+| Node o Python instalados por otra vía | No se desinstalan. En la terminal interactiva mandan las versiones de mise; en programas que no cargan el perfil (VS Code, Claude Code) en Windows puede usarse la instalación anterior, porque el PATH del sistema va antes que el del usuario. Si molesta, desinstala la anterior |
+| Una carpeta de vault existente | Si es repo git, hace pull; si no, no se toca (sólo avisa) |
+
+Todo lo reemplazado queda en `~/.dev-env/backups/<fecha>/` ([cómo restaurar](#6-qué-toca-en-tu-máquina-y-cómo-deshacerlo)).
+**Antes de Instalar, pulsa Simular:** el log dice, programa por programa, "instalado, buscando actualización" o "no instalado",
+y qué archivos respaldaría.
 
 ## 3. Qué hace cada paso
 

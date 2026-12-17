@@ -9,9 +9,12 @@
 # read_vault_config: define VAULT_DIR y VAULT_REPO.
 read_vault_config() {
   local data=""
+  VAULT_DIR=; VAULT_REPO=
   if has chezmoi && has jq; then data="$(chezmoi data --format json 2>/dev/null || true)"; fi
-  VAULT_DIR="$([ -n "$data" ] && printf '%s' "$data" | jq -r '.vault // empty')"
-  VAULT_REPO="$([ -n "$data" ] && printf '%s' "$data" | jq -r '.vault_repo // empty')"
+  if [ -n "$data" ]; then   # con if: un `[ ] &&` fallido dentro de $( ) corta el script por set -e
+    VAULT_DIR="$(printf '%s' "$data" | jq -r '.vault // empty')"
+    VAULT_REPO="$(printf '%s' "$data" | jq -r '.vault_repo // empty')"
+  fi
   VAULT_DIR="${VAULT_DIR:-${OBSIDIAN_VAULT:-$HOME/obsidian-vault}}"
 }
 

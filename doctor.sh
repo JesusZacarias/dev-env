@@ -73,7 +73,7 @@ step "Capa 4: Claude Code"
 need claude "Claude Code"
 if has claude; then
   auth="$(claude auth status 2>/dev/null || true)"
-  if printf '%s' "$auth" | grep -q '"loggedIn": *true'; then pass "Claude Code con sesión iniciada"
+  if grep -q '"loggedIn": *true' <<< "$auth"; then pass "Claude Code con sesión iniciada"
   else note "Claude Code sin sesión: ejecuta claude"; fi
 fi
 if [ -f "$HOME/.claude/CLAUDE.md" ] && cmp -s "$DEV_ENV_ROOT/ai/CLAUDE.md" "$HOME/.claude/CLAUDE.md"; then

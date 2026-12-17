@@ -1,30 +1,29 @@
 # Capa 2: CLIs y lenguajes globales, iguales en Windows, Linux y macOS.
 # El bootstrap copia este archivo a ~/.config/mise/config.toml (config global de mise).
 #
-# "latest" = última estable. Si una versión nueva rompe algo, fíjala aquí, p. ej.:
-#   ripgrep = "14.1.1"
-# y vuelve a ejecutar el bootstrap (o `mise install`).
+# Versiones fijas: el bootstrap instala éstas, no la última. Así una versión nueva no rompe nada por sorpresa.
+# Para subirlas, desde la raíz del repo: `mise upgrade --bump --pin` (ver docs/MANUAL.md, 5.2).
 # Backends verificados con `mise registry` el 2026-12-14.
 # btop NO está aquí: va por apt/dnf/brew (Linux/macOS) y btop4win por winget (Windows).
 
 [tools]
 # --- Búsqueda y navegación ---
-ripgrep  = "latest"   # rg: buscar texto en archivos
-fd       = "latest"   # fd: buscar archivos por nombre
-fzf      = "latest"   # buscador difuso interactivo (Ctrl+R, Ctrl+T)
-zoxide   = "latest"   # z: saltar a carpetas frecuentes
-eza      = "latest"   # ls moderno
-bat      = "latest"   # cat con colores
-yazi     = "latest"   # explorador de archivos en terminal
+ripgrep  = "16.0.0"   # rg: buscar texto en archivos
+fd       = "10.5.2"   # fd: buscar archivos por nombre
+fzf      = "0.76.0"   # buscador difuso interactivo (Ctrl+R, Ctrl+T)
+zoxide   = "0.11.0"   # z: saltar a carpetas frecuentes
+eza      = "0.23.5"   # ls moderno
+bat      = "0.27.0"   # cat con colores
+yazi     = "26.9.1"   # explorador de archivos en terminal
 # --- Git ---
-lazygit  = "latest"   # lg: interfaz de git en terminal
-delta    = "latest"   # diffs bonitos (pager de git)
+lazygit  = "0.68.0"   # lg: interfaz de git en terminal
+delta    = "0.23.0"   # diffs bonitos (pager de git)
 # --- Datos / Markdown ---
-jq       = "latest"   # procesar JSON
-glow     = "latest"   # ver Markdown en terminal
+jq       = "1.8.2"    # procesar JSON
+glow     = "3.1.0"    # ver Markdown en terminal
 # --- Prompt ---
-starship = "latest"
+starship = "1.28.0"
 # --- Lenguajes ---
-node     = "lts"
-python   = "latest"
-uv       = "latest"   # gestor de paquetes/proyectos Python
+node     = "26.15.0"
+python   = "3.15.3"
+uv       = "0.13.15"  # gestor de paquetes/proyectos Python

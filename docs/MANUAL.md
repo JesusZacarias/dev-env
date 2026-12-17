@@ -183,6 +183,7 @@ y qué archivos respaldaría.
 
 Antes conviene traer los últimos cambios del repo con `git pull`.
 `update` hace lo mismo que la instalación, pero además fuerza las actualizaciones: `claude update`, `chezmoi upgrade`, PSFzf, etc.
+Las CLIs y lenguajes de mise no suben de versión: están fijados en `mise.toml` ([5.2](#52-añadir-una-cli-o-un-lenguaje-capa-2)).
 
 ### 4.2 Doctor
 
@@ -239,12 +240,17 @@ Quitar un paquete del manifiesto no lo desinstala de las máquinas que ya lo tie
 
 ### 5.2 Añadir una CLI o un lenguaje (capa 2)
 
-Añade una línea en `mise.toml`:
-```toml
-go = "latest"
+Desde la raíz del repo, `mise use --pin go` la instala y añade su versión exacta a `mise.toml`.
+Para ver qué hay disponible: `mise registry | rg nombre`.
+
+Las versiones de `mise.toml` son fijas: el bootstrap, también en modo `update`, instala ésas y no la última.
+Para subirlas cuando tú quieras, desde la raíz del repo:
+```bash
+mise outdated --bump         # qué hay nuevo
+mise upgrade --bump --pin    # instala lo nuevo y lo escribe en mise.toml
 ```
-Luego ejecuta `mise install`. Para ver qué hay disponible: `mise registry | rg nombre`.
-Para fijar una versión que funcione (si la última rompe algo): `ripgrep = "14.1.1"`.
+Comprueba que todo funciona, ejecuta el bootstrap para copiarlo a la config global y haz commit.
+Si algo se rompe, `git restore mise.toml` y `mise install` vuelven a las versiones anteriores.
 Las herramientas pesadas u opcionales van en `mise.full.toml`.
 
 ### 5.3 Dotfiles (capa 3)

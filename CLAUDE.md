@@ -13,8 +13,11 @@ Manual completo: `docs/MANUAL.md` (léelo antes de cambios grandes).
   Ejecuta `bootstrap.ps1 -Yes` (las respuestas de chezmoi llegan por las variables `DEV_ENV_GIT_NAME`, `DEV_ENV_GIT_EMAIL`,
   `DEV_ENV_VAULT` y `DEV_ENV_VAULT_REPO`) y `doctor.ps1 -Json`. Para saber en qué paso va, lee la salida: las líneas
   `==> [n/8]`, `✖` y `!`. Si cambias ese formato, revisa el instalador.
-- Revisar la interfaz sin hacer clic: `DEV_ENV_GUI_SHOT=<carpeta>` y `DEV_ENV_GUI_ACTION=doctor|simulate` guardan capturas
-  `config.png`, `progress.png` y `result.png` y cierran la ventana. Lánzalo con `powershell.exe -STA -File installer\DevEnvInstaller.ps1`.
+- Actualizaciones: `lib/updates.*` (modos `check`, `upgrade` y `restore` del bootstrap). El instalador lee `-Mode check -Json`
+  y los pasos `==> [n/3]` de `upgrade`. Las versiones de `mise.toml` son fijas: sólo las cambia `upgrade`.
+- Revisar la interfaz sin hacer clic: `DEV_ENV_GUI_SHOT=<carpeta>` y `DEV_ENV_GUI_ACTION=doctor|simulate|check|upgrade`
+  (`upgrade` sólo simula) guardan capturas `config.png`, `updates.png`, `progress.png` y `result.png` y cierran la ventana;
+  si algo falla, dejan `error.txt`. Lánzalo con `powershell.exe -STA -File installer\DevEnvInstaller.ps1`.
 - En `doctor.ps1`, cada comprobación con aviso o error lleva una recomendación (`fix`), que el instalador muestra.
 
 ## Diagnóstico de fallos

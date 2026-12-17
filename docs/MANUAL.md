@@ -107,10 +107,11 @@ Funciona con el Windows PowerShell 5.1 que trae Windows, así que sirve en una m
 - **Descargado suelto:** si no está dentro del repo, instala Git con winget, clona el repo en `%USERPROFILE%\dev-env`
   (o hace `git pull` si ya estaba) y abre la ventana.
 - **Pantalla 1, Configura tu entorno:**
-  - Nombre, email, carpeta y URL del vault, perfil, "sin apps gráficas" y "modo actualización".
+  - Nombre, email, carpeta y URL del vault, perfil, y "sin apps gráficas".
   - Las respuestas se pasan a chezmoi, así que no hay preguntas en la terminal.
   - Si la máquina ya tiene configuración guardada, se muestra bloqueada y se conserva.
   - **Simular** = `-DryRun`. **Instalar** pide confirmación. **Sólo diagnosticar** ejecuta el doctor.
+  - **Buscar actualizaciones** muestra qué hay nuevo para que elijas qué instalar ([4.1](#41-actualizar)).
 - **Pantalla 2, Progreso:**
   - Cada paso en la barra lateral: ○ pendiente, ◐ en curso, ✔ bien, ! con avisos, ✖ falló, – no se llegó a ejecutar.
   - Barra de avance, último mensaje, tiempo transcurrido y log en vivo.
@@ -172,8 +173,28 @@ y qué archivos respaldaría.
 
 ## 4. Uso diario
 
-### 4.1 Actualizar todo
+### 4.1 Actualizar
 
+En Windows, abre `Instalar.bat` y pulsa **Buscar actualizaciones**. Marca lo que quieras y pulsa **Actualizar**.
+Desde una terminal:
+
+| Windows | Linux/macOS | Qué hace |
+|---|---|---|
+| `.\bootstrap.ps1 -Mode check` | `./bootstrap.sh check` | Muestra qué hay nuevo, sin instalar nada |
+| `.\bootstrap.ps1 -Mode upgrade` | `./bootstrap.sh upgrade` | Instala todo lo nuevo. Sólo algunas: `-Only uv,GitHub.cli` / `--only uv,gh` |
+| `.\bootstrap.ps1 -Mode restore` | `./bootstrap.sh restore` | Vuelve a las versiones de mise anteriores a la última actualización |
+
+- Sólo se mira lo que gestiona dev-env: las herramientas de `mise.toml` y las apps de `winget.json` (Windows) o del `Brewfile` (macOS).
+  El resto de programas de tu equipo no se toca. En Linux, los paquetes del sistema se actualizan con `update`.
+- Claude Code, Herdr y, en macOS, las apps con actualización propia (VS Code, Obsidian) no aparecen: se actualizan solas.
+- `upgrade` respalda `mise.toml`, escribe en él las versiones nuevas y pasa el doctor.
+  **Haz commit y push de `mise.toml`** para que tus otros equipos las reciban; mientras no lo hagas, un `git pull` que traiga
+  otro `mise.toml` dará conflicto.
+- **Volver atrás** sólo afecta a mise, porque las apps no siempre permiten instalar una versión anterior. Deshace la última
+  actualización y, si `mise.toml` ha cambiado después, se detiene para no perder esos cambios.
+- mise ignora las versiones publicadas hace menos de 24 horas.
+
+Para repetir la instalación completa forzando actualizaciones:
 ```powershell
 .\bootstrap.ps1 -Mode update      # Windows
 ```
@@ -183,7 +204,7 @@ y qué archivos respaldaría.
 
 Antes conviene traer los últimos cambios del repo con `git pull`.
 `update` hace lo mismo que la instalación, pero además fuerza las actualizaciones: `claude update`, `chezmoi upgrade`, PSFzf, etc.
-Las CLIs y lenguajes de mise no suben de versión: están fijados en `mise.toml` ([5.2](#52-añadir-una-cli-o-un-lenguaje-capa-2)).
+Las CLIs y lenguajes de mise no suben de versión con `update`: para eso está `upgrade`.
 
 ### 4.2 Doctor
 
@@ -243,14 +264,7 @@ Quitar un paquete del manifiesto no lo desinstala de las máquinas que ya lo tie
 Desde la raíz del repo, `mise use --pin go` la instala y añade su versión exacta a `mise.toml`.
 Para ver qué hay disponible: `mise registry | rg nombre`.
 
-Las versiones de `mise.toml` son fijas: el bootstrap, también en modo `update`, instala ésas y no la última.
-Para subirlas cuando tú quieras, desde la raíz del repo:
-```bash
-mise outdated --bump         # qué hay nuevo
-mise upgrade --bump --pin    # instala lo nuevo y lo escribe en mise.toml
-```
-Comprueba que todo funciona, ejecuta el bootstrap para copiarlo a la config global y haz commit.
-Si algo se rompe, `git restore mise.toml` y `mise install` vuelven a las versiones anteriores.
+Las versiones de `mise.toml` son fijas: la instalación usa ésas y no la última. Para subirlas o volver atrás, ver [4.1](#41-actualizar).
 Las herramientas pesadas u opcionales van en `mise.full.toml`.
 
 ### 5.3 Dotfiles (capa 3)
@@ -404,6 +418,7 @@ lib/
   dotfiles.*    capa 3
   claude.*      capa 4
   vault.*       vault de Obsidian
+  updates.*     buscar, instalar y deshacer actualizaciones
 packages/      manifiestos por SO (winget.json, apt.txt, dnf.txt, flatpak.txt, Brewfile, repos/)
 mise.toml      CLIs y lenguajes (mise.full.toml: opcionales)
 dotfiles/      fuente de chezmoi (.chezmoiroot apunta aquí)

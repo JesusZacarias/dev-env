@@ -116,12 +116,12 @@ $ChezmoiCfg = Join-Path $HOME '.config\chezmoi\chezmoi.toml'
             </StackPanel>
             <TextBlock x:Name="ProfileHelp" Style="{StaticResource Help}"/>
             <CheckBox x:Name="ChkSkipGui" Margin="0,16,0,5" Content="Sin apps gráficas (sólo herramientas de terminal)"/>
-            <CheckBox x:Name="ChkUpdate" Content="Modo actualización (fuerza actualizar todo lo ya instalado)"/>
             <TextBlock x:Name="FormError" Foreground="#F38BA8" Margin="0,14,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
           </StackPanel>
         </ScrollViewer>
         <DockPanel Grid.Row="2" LastChildFill="False">
           <Button x:Name="BtnDoctor" DockPanel.Dock="Left" Style="{StaticResource Btn}" Content="Sólo diagnosticar"/>
+          <Button x:Name="BtnCheck" DockPanel.Dock="Left" Style="{StaticResource Btn}" Content="Buscar actualizaciones"/>
           <Button x:Name="BtnInstall" DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="10,0,0,0" Content="Instalar"/>
           <Button x:Name="BtnSimulate" DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="10,0,0,0" Content="Simular"/>
         </DockPanel>
@@ -152,6 +152,24 @@ $ChezmoiCfg = Join-Path $HOME '.config\chezmoi\chezmoi.toml'
         </DockPanel>
       </Grid>
 
+      <!-- Página de actualizaciones: qué hay nuevo y qué instalar -->
+      <Grid x:Name="PageUpdates" Visibility="Collapsed">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel>
+          <TextBlock x:Name="UpdTitle" FontSize="28" FontWeight="SemiBold"/>
+          <TextBlock x:Name="UpdHelp" Style="{StaticResource Help}" FontSize="13.5"/>
+          <TextBlock x:Name="UpdError" Foreground="#F9E2AF" Margin="0,12,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+        </StackPanel>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,10,0,10">
+          <StackPanel x:Name="UpdatesPanel" Margin="0,0,14,0"/>
+        </ScrollViewer>
+        <DockPanel Grid.Row="2" LastChildFill="False">
+          <Button x:Name="BtnUpdHome" DockPanel.Dock="Left" Style="{StaticResource Btn}" Content="← Inicio"/>
+          <Button x:Name="BtnUpdAll" DockPanel.Dock="Left" Style="{StaticResource Btn}" Content="Marcar o desmarcar todo"/>
+          <Button x:Name="BtnUpgrade" DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="10,0,0,0" Content="Actualizar"/>
+        </DockPanel>
+      </Grid>
+
       <!-- Página 3: resultado -->
       <Grid x:Name="PageResult" Visibility="Collapsed">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -164,13 +182,16 @@ $ChezmoiCfg = Join-Path $HOME '.config\chezmoi\chezmoi.toml'
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,14,0,12">
           <StackPanel x:Name="ResultsPanel" Margin="0,0,14,0"/>
         </ScrollViewer>
-        <WrapPanel Grid.Row="2">
+        <StackPanel Grid.Row="2">
+        <Button x:Name="BtnRestore" Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,0,0,10" Content="Volver a las versiones anteriores"/>
+        <WrapPanel>
           <Button x:Name="BtnHome" Style="{StaticResource Btn}" Content="← Inicio"/>
           <Button x:Name="BtnRedoctor" Style="{StaticResource Btn}" Content="Volver a diagnosticar"/>
           <Button x:Name="BtnOpenLog" Style="{StaticResource Btn}" Content="Abrir log"/>
           <Button x:Name="BtnManual" Style="{StaticResource Btn}" Content="Manual"/>
           <Button x:Name="BtnClaude" Style="{StaticResource Primary}" Content="Pedir ayuda a Claude"/>
         </WrapPanel>
+        </StackPanel>
       </Grid>
     </Grid>
   </Grid>
@@ -201,7 +222,7 @@ function Get-Shell {
 }
 function Test-Cmd([string]$Name) { [bool](Get-Command $Name -ErrorAction SilentlyContinue) }
 function Show-Page([string]$Name) {
-    foreach ($p in 'PageConfig', 'PageProgress', 'PageResult') {
+    foreach ($p in 'PageConfig', 'PageProgress', 'PageUpdates', 'PageResult') {
         $ui[$p].Visibility = if ($p -eq $Name) { 'Visible' } else { 'Collapsed' }
     }
 }
@@ -209,12 +230,18 @@ function Show-Page([string]$Name) {
 # ---------------------------------------------------------------- Pasos (barra lateral)
 $StepTitles = 'Detectar sistema', 'Gestor de paquetes', 'Paquetes del sistema', 'CLIs y lenguajes (mise)',
               'Dotfiles (chezmoi)', 'Claude Code', 'Vault de Obsidian', 'Diagnóstico'
+$UpdateTitles = 'Buscar actualizaciones', 'Elegir qué actualizar', 'CLIs y lenguajes (mise)', 'Apps (winget)', 'Diagnóstico'
+$RestoreTitles = 'Volver a las versiones anteriores', 'Diagnóstico'
 $StepStyle = @{
     pending = @('○', $Colors.Dim);   running = @('◐', $Colors.Accent); ok   = @('✔', $Colors.Green)
     warn    = @('!', $Colors.Amber); fail    = @('✖', $Colors.Red);    skip = @('–', $Colors.Dim)
 }
 $Steps = @()
-foreach ($t in $StepTitles) {
+# Cambia la lista de pasos. $Offset: pasos previos que no numera la salida del script ([n/m]).
+function Set-Steps([string[]]$Titles, [int]$Offset = 0) {
+  $script:StepOffset = $Offset; $script:Steps = @(); $script:Cur = -1
+  $ui.StepsPanel.Children.Clear()
+  foreach ($t in $Titles) {
     $row = New-Object Windows.Controls.Grid
     $row.Margin = '0,7,0,7'
     [void]$row.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{ Width = 28 }))
@@ -224,7 +251,9 @@ foreach ($t in $StepTitles) {
     [Windows.Controls.Grid]::SetColumn($label, 1)
     [void]$row.Children.Add($icon); [void]$row.Children.Add($label)
     [void]$ui.StepsPanel.Children.Add($row)
-    $Steps += [pscustomobject]@{ Icon = $icon; Label = $label; State = '' }
+    $script:Steps += [pscustomobject]@{ Icon = $icon; Label = $label; State = '' }
+  }
+  Reset-Steps
 }
 function Set-StepState([int]$i, [string]$State) {
     if ($i -lt 0 -or $i -ge $Steps.Count) { return }
@@ -235,7 +264,7 @@ function Set-StepState([int]$i, [string]$State) {
     $s.Label.FontWeight = if ($State -eq 'running') { 'SemiBold' } else { 'Normal' }
 }
 function Reset-Steps { for ($i = 0; $i -lt $Steps.Count; $i++) { Set-StepState $i 'pending' } }
-Reset-Steps
+Set-Steps $StepTitles
 
 # ---------------------------------------------------------------- Ejecutar procesos sin bloquear la ventana
 # Se leen stdout/stderr con ReadLineAsync y se consultan desde un DispatcherTimer (hilo de la interfaz).
@@ -306,9 +335,9 @@ function Initialize-Form {
         foreach ($c in 'TxtName', 'TxtEmail', 'TxtVault', 'TxtVaultRepo', 'BtnBrowse') { $ui[$c].IsEnabled = $false }
         $ui.SavedNoteText.Text = "Esta máquina ya tiene configuración guardada y se conservará. Para cambiarla, edita la sección [data] de $ChezmoiCfg."
         $ui.SavedNote.Visibility = 'Visible'
-        $ui.ChkUpdate.IsChecked = $true
     }
     $ui.SideFooter.Text = "Repo: $Repo"
+    $ui.BtnCheck.IsEnabled = Test-Cmd mise   # sin instalar aún no hay nada que actualizar
     Update-ProfileHelp
 }
 function Update-ProfileHelp {
@@ -347,11 +376,12 @@ $OnBootstrapLine = {
     if ($l -match '==> \[(\d+)/(\d+)\]\s+(.+)$') {
         Close-Step
         $n = [int]$matches[1]
-        $script:Cur = $n - 1; $script:CurFlag = 'ok'
+        $script:Cur = $script:StepOffset + $n - 1; $script:CurFlag = 'ok'
+        $ui.ProgBar.Maximum = [int]$matches[2]
         Set-StepState $script:Cur 'running'
         $ui.ProgStep.Text = "Paso $n de $($matches[2]) · $($matches[3])"
         $ui.ProgBar.Value = $n - 1
-        if ($n -eq 5 -and $env:DEV_ENV_GUI_SHOT -and -not $script:ShotProgress) {
+        if (($n -eq 5 -or $script:Mode -eq 'upgrade') -and $env:DEV_ENV_GUI_SHOT -and -not $script:ShotProgress) {
             $script:ShotProgress = $true
             $null = $Window.Dispatcher.BeginInvoke([Action] { Save-Shot 'progress' }, [Windows.Threading.DispatcherPriority]::ContextIdle)
         }
@@ -373,23 +403,25 @@ $OnBootstrapExit = {
     }
     Start-Doctor
 }
+# Deja la página de progreso lista para una ejecución nueva.
+function Show-Progress([string]$Title, [bool]$ShowHint) {
+    $script:CurFlag = 'ok'; $script:LogFile = $null; $script:RunExit = 0; $script:Cancelled = $false
+    $ui.LogBox.Clear(); $ui.ProgBar.Value = 0; $ui.ProgBar.IsIndeterminate = $false
+    $ui.ProgTitle.Text = $Title; $ui.ProgStep.Text = 'Preparando…'; $ui.ProgStatus.Text = ''
+    $ui.ProgHint.Visibility = if ($ShowHint) { 'Visible' } else { 'Collapsed' }
+    $ui.BtnCancel.IsEnabled = $true
+    Show-Page 'PageProgress'
+}
 function Start-Bootstrap([bool]$DryRun) {
     if (-not (Test-Form)) { return }
     $script:Mode = if ($DryRun) { 'simulate' } else { 'install' }
-    $script:Cur = -1; $script:CurFlag = 'ok'; $script:LogFile = $null; $script:RunExit = 0; $script:Cancelled = $false
-    Reset-Steps
-    $ui.LogBox.Clear(); $ui.ProgBar.Value = 0; $ui.ProgBar.IsIndeterminate = $false
-    $ui.ProgTitle.Text = if ($DryRun) { 'Simulando… (no se cambia nada)' } else { 'Instalando tu entorno…' }
-    $ui.ProgStep.Text = 'Preparando…'; $ui.ProgStatus.Text = ''
-    $ui.ProgHint.Visibility = if ($DryRun) { 'Collapsed' } else { 'Visible' }
-    $ui.BtnCancel.IsEnabled = $true
-    Show-Page 'PageProgress'
+    Set-Steps $StepTitles
+    Show-Progress $(if ($DryRun) { 'Simulando… (no se cambia nada)' } else { 'Instalando tu entorno…' }) (-not $DryRun)
 
     $argv = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Repo 'bootstrap.ps1'), '-Yes')
     if ($DryRun) { $argv += '-DryRun' }
     if ($ui.RbMinimal.IsChecked) { $argv += '-Minimal' } elseif ($ui.RbFull.IsChecked) { $argv += '-Full' }
     if ($ui.ChkSkipGui.IsChecked) { $argv += '-SkipGui' }
-    if ($ui.ChkUpdate.IsChecked) { $argv += @('-Mode', 'update') }
     $envVars = @{}
     if (-not $script:Locked) {
         $envVars = @{ DEV_ENV_GIT_NAME = $ui.TxtName.Text.Trim(); DEV_ENV_GIT_EMAIL = $ui.TxtEmail.Text.Trim()
@@ -398,6 +430,115 @@ function Start-Bootstrap([bool]$DryRun) {
     $script:Stopwatch = [Diagnostics.Stopwatch]::StartNew()
     Add-Log "> bootstrap.ps1 $(($argv | Select-Object -Skip 5) -join ' ')"
     Start-Child (Get-Shell) $argv $envVars $OnBootstrapLine $OnBootstrapExit
+}
+
+# ---------------------------------------------------------------- Actualizaciones
+# Buscar (bootstrap.ps1 -Mode check -Json) → elegir → instalar (-Mode upgrade -Only …) → doctor. Deshacer: -Mode restore.
+$script:UpdChecks = @()
+$OnCheckExit = {
+    param($code)
+    $script:Stopwatch.Stop()
+    if ($script:Cancelled) { Set-Steps $StepTitles; Show-Page 'PageConfig'; return }
+    $r = $null
+    # El JSON es la última línea; antes puede haber avisos del arranque.
+    try { $r = @($script:ChkOut.ToString() -split '\r?\n' | Where-Object { $_ -match '^\{' })[-1] | ConvertFrom-Json } catch { }
+    Show-Updates $r
+}
+function Start-Check {
+    Set-Steps $UpdateTitles 2
+    $script:Mode = 'check'
+    Show-Progress 'Buscando actualizaciones…' $false
+    $ui.ProgStep.Text = 'Consultando mise y winget. Todavía no se instala nada.'
+    $ui.ProgBar.IsIndeterminate = $true
+    $script:Cur = 0; Set-StepState 0 'running'
+    $script:Stopwatch = [Diagnostics.Stopwatch]::StartNew()
+    $script:ChkOut = New-Object Text.StringBuilder
+    Start-Child (Get-Shell) @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Repo 'bootstrap.ps1'), '-Mode', 'check', '-Json') @{} { param($line) [void]$script:ChkOut.AppendLine($line) } $OnCheckExit
+}
+function Get-SelectedUpdates { @($script:UpdChecks | Where-Object { $_.IsChecked } | ForEach-Object { [string]$_.Tag }) }
+function Update-UpgradeButton {
+    $n = @(Get-SelectedUpdates).Count
+    $ui.BtnUpgrade.Content = if ($n) { "Actualizar ($n)" } else { 'Actualizar' }
+    $ui.BtnUpgrade.IsEnabled = $n -gt 0
+}
+function Show-Updates($Result) {
+    $panel = $ui.UpdatesPanel
+    $panel.Children.Clear(); $script:UpdChecks = @()
+    $items = @(); $errors = @('No se pudo leer el resultado. Ejecuta .\bootstrap.ps1 -Mode check en una terminal para ver el detalle.')
+    if ($Result) { $items = @($Result.items | Where-Object { $_ }); $errors = @($Result.errors | Where-Object { $_ }) }
+    Set-StepState 0 $(if ($errors.Count) { 'warn' } else { 'ok' })
+    $script:Cur = -1
+
+    $ui.UpdTitle.Text = if ($items.Count -eq 1) { 'Hay 1 actualización' } elseif ($items.Count) { "Hay $($items.Count) actualizaciones" }
+        elseif ($errors.Count) { 'No se pudo comprobar' } else { 'Todo está al día' }
+    $ui.UpdHelp.Text = if ($items.Count) { 'Marca lo que quieras instalar. Sólo aparece lo que gestiona dev-env; Claude Code y Herdr se actualizan solos.' }
+        elseif ($errors.Count) { 'Corrige el problema y vuelve a buscar desde Inicio.' } else { 'No hay versiones nuevas de lo que gestiona dev-env. Claude Code y Herdr se actualizan solos.' }
+    $ui.UpdError.Text = $(if ($items.Count) { 'La lista puede estar incompleta: ' } else { '' }) + ($errors -join '  ')
+    $ui.UpdError.Visibility = if ($errors.Count) { 'Visible' } else { 'Collapsed' }
+
+    foreach ($g in @(@('mise', 'CLIs y lenguajes (mise)', 'Se guardan las versiones actuales por si quieres volver atrás.'),
+                     @('winget', 'Apps (winget)', 'Windows puede pedir permiso. Guarda tu trabajo: alguna app puede cerrarse.'))) {
+        $group = @($items | Where-Object { $_.kind -eq $g[0] })
+        if (-not $group.Count) { continue }
+        $hdr = New-Text $g[1] $Colors.Text 15 'SemiBold'; $hdr.Margin = '0,14,0,2'
+        $sub = New-Text $g[2] $Colors.Muted 12.5; $sub.Margin = '0,0,0,8'
+        [void]$panel.Children.Add($hdr); [void]$panel.Children.Add($sub)
+        foreach ($u in $group) {
+            $row = New-Object Windows.Controls.DockPanel
+            $ver = New-Text "$($u.current)  →  $($u.latest)" $Colors.Accent 13
+            [Windows.Controls.DockPanel]::SetDock($ver, 'Right')
+            [void]$row.Children.Add($ver)
+            $chk = New-Object Windows.Controls.CheckBox -Property @{ Content = [string]$u.name; Tag = [string]$u.id; IsChecked = $true; Margin = '0' }
+            $chk.Add_Click({ Update-UpgradeButton })
+            [void]$row.Children.Add($chk)
+            $script:UpdChecks += $chk
+            [void]$panel.Children.Add((New-Object Windows.Controls.Border -Property @{
+                Background = (Get-Brush $Colors.Panel); CornerRadius = 8; Margin = '0,0,0,6'; Padding = '14,10'; Child = $row }))
+        }
+    }
+    $ui.BtnUpdAll.Visibility = if ($items.Count) { 'Visible' } else { 'Collapsed' }
+    $ui.BtnUpgrade.Visibility = $ui.BtnUpdAll.Visibility
+    Update-UpgradeButton
+    if ($items.Count) { Set-StepState 1 'running' }
+    Show-Page 'PageUpdates'
+    if ($env:DEV_ENV_GUI_SHOT) {
+        $null = $Window.Dispatcher.BeginInvoke([Action] {
+            Save-Shot 'updates'
+            if ($env:DEV_ENV_GUI_ACTION -eq 'upgrade' -and $script:UpdChecks.Count) { Start-Upgrade $true } else { $Window.Close() }
+        }, [Windows.Threading.DispatcherPriority]::ContextIdle)
+    }
+}
+function Start-Upgrade([bool]$DryRun) {
+    $ids = @(Get-SelectedUpdates)
+    if (-not $ids.Count) { return }
+    Set-StepState 1 'ok'
+    $script:Mode = 'upgrade'
+    Show-Progress $(if ($DryRun) { 'Simulando la actualización…' } else { 'Actualizando…' }) (-not $DryRun)
+    $argv = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Repo 'bootstrap.ps1'), '-Mode', 'upgrade', '-Only', ($ids -join ','))
+    if ($DryRun) { $argv += '-DryRun' }
+    $script:Stopwatch = [Diagnostics.Stopwatch]::StartNew()
+    Start-Child (Get-Shell) $argv @{} $OnBootstrapLine $OnBootstrapExit
+}
+function Start-Restore {
+    Set-Steps $RestoreTitles
+    $script:Mode = 'restore'
+    Show-Progress 'Volviendo a las versiones anteriores…' $false
+    $script:Stopwatch = [Diagnostics.Stopwatch]::StartNew()
+    Start-Child (Get-Shell) @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Repo 'bootstrap.ps1'), '-Mode', 'restore') @{} $OnBootstrapLine $OnBootstrapExit
+}
+# ¿Se puede deshacer la última actualización de mise? (mismas condiciones que Restore-Updates en lib\updates.ps1)
+function Test-CanRestore {
+    $h = @{}
+    foreach ($f in @(@('now', (Join-Path $Repo 'mise.toml')), @('before', (Join-Path $HOME '.dev-env\mise-previous\before.toml')), @('after', (Join-Path $HOME '.dev-env\mise-previous\after.toml')))) {
+        if (-not (Test-Path $f[1])) { return $false }
+        # Sin Get-FileHash: abierto desde pwsh 7, PowerShell 5.1 hereda su PSModulePath y no lo encuentra.
+        $h[$f[0]] = [IO.File]::ReadAllText($f[1])
+    }
+    return ($h.now -eq $h.after -and $h.now -ne $h.before)
+}
+function Test-MiseTomlChanged {
+    if (-not (Test-Cmd git)) { return $false }
+    try { return [bool](& git -C $Repo status --porcelain mise.toml 2>$null) } catch { return $false }
 }
 
 # ---------------------------------------------------------------- Doctor
@@ -409,7 +550,7 @@ $OnDoctorExit = {
     if ($script:Mode -ne 'doctor' -and $script:RunExit -eq 0 -and -not $script:Cancelled) {
         $fails = if ($doc) { [int]$doc.summary.fail } else { 1 }
         $warns = if ($doc) { [int]$doc.summary.warn } else { 0 }
-        Set-StepState 7 $(if ($fails) { 'fail' } elseif ($warns) { 'warn' } else { 'ok' })
+        Set-StepState ($Steps.Count - 1) $(if ($fails) { 'fail' } elseif ($warns) { 'warn' } else { 'ok' })
     }
     if ($script:Stopwatch) { $script:Stopwatch.Stop() }
     Show-Results $doc
@@ -451,7 +592,7 @@ function New-Card($Item) {
     $body = New-Object Windows.Controls.StackPanel
     [void]$body.Children.Add((New-Text $Item.message $(if ($lvl -eq 'ok') { $Colors.Muted } else { $Colors.Text }) $(if ($lvl -eq 'ok') { 13 } else { 14 })))
     if ($Item.fix -and $lvl -ne 'ok') {
-        $fix = New-Text ("Cómo arreglarlo: " + $Item.fix) $Colors.Muted 12.5
+        $fix = New-Text ($(if ($Item.label) { $Item.label } else { 'Cómo arreglarlo: ' }) + $Item.fix) $Colors.Muted 12.5
         $fix.Margin = '0,4,0,0'
         [void]$body.Children.Add($fix)
         $copy = New-Object Windows.Controls.Button -Property @{ Content = 'Copiar'; Padding = '10,4'; Margin = '10,0,0,0'; VerticalAlignment = 'Top' }
@@ -474,10 +615,12 @@ function Show-Results($Doc) {
     $elapsed = if ($script:Stopwatch) { ' · ' + $script:Stopwatch.Elapsed.ToString('mm\:ss') } else { '' }
     $f = 0; $w = 0
     if ($Doc) { $f = [int]$Doc.summary.fail; $w = [int]$Doc.summary.warn }
-    $failedStep = if ($script:Cur -ge 0) { $StepTitles[$script:Cur] } else { 'inicio' }
+    $failedStep = if ($script:Cur -ge 0) { $Steps[$script:Cur].Label.Text } else { 'inicio' }
 
     if ($script:Cancelled) {
-        Set-Banner $Colors.Amber 'Instalación cancelada' "Lo ya instalado se queda; puedes volver a ejecutar cuando quieras y seguirá donde lo dejó.$elapsed"
+        Set-Banner $Colors.Amber 'Cancelado' "Lo ya instalado se queda; puedes volver a ejecutar cuando quieras y seguirá donde lo dejó.$elapsed"
+    } elseif ($script:RunExit -ne 0 -and $script:Mode -in 'upgrade', 'restore') {
+        Set-Banner $Colors.Red 'No todo se pudo actualizar' "Abre el log para ver qué falló. Abajo tienes el diagnóstico; también puedes pedir ayuda a Claude.$elapsed"
     } elseif ($script:RunExit -ne 0) {
         Set-Banner $Colors.Red 'La instalación se detuvo con un error' "Falló en el paso «$failedStep». Abajo tienes el diagnóstico y qué hacer; el log tiene el detalle, o pide ayuda a Claude.$elapsed"
     } else {
@@ -489,6 +632,12 @@ function Show-Results($Doc) {
         else { Set-Banner $Colors.Green "${prefix}¡Todo listo!" "$what Todas las comprobaciones pasaron.$elapsed" }
     }
 
+    if ($script:Mode -in 'upgrade', 'restore' -and (Test-MiseTomlChanged)) {
+        [void]$panel.Children.Add((New-Card ([pscustomobject]@{
+            level = 'warn'; message = 'Las versiones de mise.toml han cambiado. Súbelas a GitHub para que tus otros equipos las reciban.'
+            label = 'Cuando compruebes que todo va bien: '
+            fix = "git -C `"$Repo`" commit -m `"Actualizar versiones de mise`" -- mise.toml; git -C `"$Repo`" push" })))
+    }
     if ($Doc) {
         # 1) Lo que necesita atención, arriba y con su recomendación.
         $todo = @($Doc.items | Where-Object { $_.level -eq 'fail' }) + @($Doc.items | Where-Object { $_.level -eq 'warn' })
@@ -532,6 +681,7 @@ function Show-Results($Doc) {
             [void]$panel.Children.Add((New-Object Windows.Controls.CheckBox -Property @{ Content = $t }))
         }
     }
+    $ui.BtnRestore.Visibility = if ($script:Mode -in 'upgrade', 'doctor' -and (Test-CanRestore)) { 'Visible' } else { 'Collapsed' }
     $ui.BtnOpenLog.IsEnabled = [bool]($script:LogFile -and (Test-Path $script:LogFile))
     Show-Page 'PageResult'
     Complete-SelfTest
@@ -539,7 +689,7 @@ function Show-Results($Doc) {
 
 # ---------------------------------------------------------------- Autoprueba (sólo para desarrollo)
 # DEV_ENV_GUI_SHOT=<carpeta> guarda capturas PNG de cada pantalla y cierra la ventana al terminar.
-# DEV_ENV_GUI_ACTION=doctor|simulate elige qué ejecutar. Lo usan los agentes para revisar la interfaz.
+# DEV_ENV_GUI_ACTION=doctor|simulate|check|upgrade elige qué ejecutar (upgrade, sólo simulado). Lo usan los agentes para revisar la interfaz.
 function Save-Shot([string]$Name) {
     if (-not $env:DEV_ENV_GUI_SHOT) { return }
     $Window.UpdateLayout()
@@ -557,6 +707,7 @@ if ($env:DEV_ENV_GUI_SHOT) {
         switch ($env:DEV_ENV_GUI_ACTION) {
             'doctor'   { Start-DoctorOnly }
             'simulate' { Start-Bootstrap $true }
+            { $_ -in 'check', 'upgrade' } { Start-Check }
             default    { $Window.Close() }
         }
     })
@@ -580,14 +731,29 @@ $ui.BtnInstall.Add_Click({
     if ([Windows.MessageBox]::Show($msg, 'dev-env', 'YesNo', 'Question') -eq 'Yes') { Start-Bootstrap $false }
 })
 $ui.BtnDoctor.Add_Click({ Start-DoctorOnly })
+$ui.BtnCheck.Add_Click({ Start-Check })
+$ui.BtnUpdHome.Add_Click({ Set-Steps $StepTitles; Show-Page 'PageConfig' })
+$ui.BtnUpdAll.Add_Click({
+    $on = @(Get-SelectedUpdates).Count -lt $script:UpdChecks.Count
+    foreach ($c in $script:UpdChecks) { $c.IsChecked = $on }
+    Update-UpgradeButton
+})
+$ui.BtnUpgrade.Add_Click({
+    $msg = "Se instalarán $(@(Get-SelectedUpdates).Count) actualización(es). Guarda tu trabajo: alguna app puede cerrarse.`n`n¿Continuar?"
+    if ([Windows.MessageBox]::Show($msg, 'dev-env', 'YesNo', 'Question') -eq 'Yes') { Start-Upgrade $false }
+})
+$ui.BtnRestore.Add_Click({
+    $msg = "Se volverá a las versiones de mise anteriores a la última actualización. Las apps de winget no cambian.`n`n¿Continuar?"
+    if ([Windows.MessageBox]::Show($msg, 'dev-env', 'YesNo', 'Question') -eq 'Yes') { Start-Restore }
+})
 $ui.BtnRedoctor.Add_Click({ Start-DoctorOnly })
 $ui.BtnCancel.Add_Click({
-    if ([Windows.MessageBox]::Show('¿Cancelar la instalación? Lo ya instalado se conserva.', 'dev-env', 'YesNo', 'Warning') -eq 'Yes') {
+    if ([Windows.MessageBox]::Show('¿Cancelar lo que está en curso? Lo ya instalado se conserva.', 'dev-env', 'YesNo', 'Warning') -eq 'Yes') {
         $script:Cancelled = $true
         Stop-Child
     }
 })
-$ui.BtnHome.Add_Click({ $script:Locked = Test-Path $ChezmoiCfg; Initialize-Form; Show-Page 'PageConfig' })
+$ui.BtnHome.Add_Click({ $script:Locked = Test-Path $ChezmoiCfg; Set-Steps $StepTitles; Initialize-Form; Show-Page 'PageConfig' })
 $ui.BtnOpenLog.Add_Click({ if ($script:LogFile) { Start-Process notepad.exe -ArgumentList "`"$($script:LogFile)`"" } })
 $ui.BtnManual.Add_Click({
     $url = ''
@@ -622,7 +788,13 @@ $script:Tick = 0
 $timer = New-Object Windows.Threading.DispatcherTimer
 $timer.Interval = [TimeSpan]::FromMilliseconds(100)
 $timer.Add_Tick({
-    try { Update-Child } catch { Add-Log "[instalador] $($_.Exception.Message)" }
+    try { Update-Child } catch {
+        Add-Log "[instalador] $($_.Exception.Message)"
+        if ($env:DEV_ENV_GUI_SHOT) {   # autoprueba: guardar el error y cerrar, en vez de quedarse esperando
+            Set-Content (Join-Path $env:DEV_ENV_GUI_SHOT 'error.txt') "$($_.Exception.Message)`r`n$($_.ScriptStackTrace)" -Encoding UTF8
+            $script:Run = $null; $Window.Close()
+        }
+    }
     $script:Tick++
     if ($script:Tick % 3 -eq 0 -and $script:Cur -ge 0 -and $Steps[$script:Cur].State -eq 'running') {
         $Steps[$script:Cur].Icon.Text = $Spinner[[int][math]::Floor($script:Tick / 3) % 4]

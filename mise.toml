@@ -2,7 +2,7 @@
 # El bootstrap copia este archivo a ~/.config/mise/config.toml (config global de mise).
 #
 # Versiones fijas: el bootstrap instala éstas, no la última. Así una versión nueva no rompe nada por sorpresa.
-# Para subirlas, desde la raíz del repo: `mise upgrade --bump --pin` (ver docs/MANUAL.md, 5.2).
+# Para subirlas: "Buscar actualizaciones" en el instalador, o `bootstrap` en modo `upgrade` (docs/MANUAL.md, 4.1).
 # Backends verificados con `mise registry` el 2026-12-14.
 # btop NO está aquí: va por apt/dnf/brew (Linux/macOS) y btop4win por winget (Windows).
 

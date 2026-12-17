@@ -8,6 +8,9 @@
 #   ./bootstrap.sh --full        núcleo + opcionales
 #   ./bootstrap.sh --skip-gui    sin apps gráficas
 #   ./bootstrap.sh update        actualiza todo lo instalado
+#   ./bootstrap.sh check         busca actualizaciones, sin instalar nada
+#   ./bootstrap.sh upgrade       las instala (todas, o sólo --only uv,gh)
+#   ./bootstrap.sh restore       vuelve a las versiones de mise anteriores a la última actualización
 #   ./bootstrap.sh --yes         sin preguntas: usa valores por defecto
 set -euo pipefail
 
@@ -18,19 +21,21 @@ DEV_ENV_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$DEV_ENV_ROOT/lib/dotfiles.sh"
 . "$DEV_ENV_ROOT/lib/claude.sh"
 . "$DEV_ENV_ROOT/lib/vault.sh"
+. "$DEV_ENV_ROOT/lib/updates.sh"
 
-MODE=install; MINIMAL=0; FULL=0; SKIP_GUI=0; ACCEPT_DEFAULTS=0
+MODE=install; MINIMAL=0; FULL=0; SKIP_GUI=0; ACCEPT_DEFAULTS=0; ONLY=
 
-usage() { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    install|update) MODE="$1" ;;
+    install|update|check|upgrade|restore) MODE="$1" ;;
     --dry-run)  DRY_RUN=1 ;;
     --minimal)  MINIMAL=1 ;;
     --full)     FULL=1 ;;
     --skip-gui) SKIP_GUI=1 ;;
     -y|--yes)   ACCEPT_DEFAULTS=1 ;;  # sin preguntas: valores por defecto
+    --only)     shift; ONLY="${1:-}" ;;  # con upgrade: nombres separados por comas
     --os)       shift; export DEV_ENV_FORCE_OS="${1:-}" ;;  # sólo para probar dry-run de otro SO
     -h|--help)  usage 0 ;;
     *) err "Opción desconocida: $1"; usage 1 ;;
@@ -100,6 +105,21 @@ manual_checklist() {
 
 # ---------- Ejecución ----------
 trap 'err "Falló en la línea $LINENO. Revisa el log: $LOG_FILE"' ERR
+
+case "$MODE" in
+  check|upgrade|restore)
+    detect_os
+    # Los shims de mise (jq, etc.) pueden no estar en el PATH de esta shell.
+    export PATH="$HOME/.local/bin:${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims:$PATH"
+    rc=0
+    case "$MODE" in
+      check)   show_updates || rc=1 ;;
+      upgrade) install_updates "$ONLY" || rc=1 ;;
+      restore) restore_updates || rc=1 ;;
+    esac
+    [ "$rc" = 0 ] && ok "Terminado$([ "$DRY_RUN" = 1 ] && echo ' (dry-run, no se cambió nada)'). Log: $LOG_FILE"
+    exit "$rc" ;;
+esac
 
 step_detect
 step_package_manager

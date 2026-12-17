@@ -55,7 +55,10 @@ git clone https://github.com/JesusZacarias/dev-env.git ~/dev-env && cd ~/dev-env
 | `-Minimal` | `--minimal` | Sólo el núcleo |
 | `-Full` | `--full` | Núcleo + opcionales (Ollama, Podman…) |
 | `-SkipGui` | `--skip-gui` | Sin apps gráficas |
-| `-Mode update` | `update` | Actualiza todo lo instalado |
+| `-Mode update` | `update` | Repite la instalación forzando actualizaciones (no sube las versiones fijas de mise) |
+| `-Mode check` | `check` | Busca actualizaciones, sin instalar nada |
+| `-Mode upgrade [-Only a,b]` | `upgrade [--only a,b]` | Instala las versiones nuevas: todas o las elegidas |
+| `-Mode restore` | `restore` | Vuelve a las versiones de mise anteriores a la última actualización |
 
 Logs en `~/.dev-env/logs/`, respaldos de configs en `~/.dev-env/backups/<fecha>/`.
 

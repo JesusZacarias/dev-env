@@ -19,6 +19,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash   # con pipefail: el shell por defecto no lo activa
+
 jobs:
   linux:
     name: Revisión de scripts y versiones
@@ -79,5 +83,14 @@ jobs:
         run: /bin/bash ./bootstrap.sh --dry-run --yes
       - name: Los paquetes del Brewfile existen
         run: |
-          DEV_ENV_TIER=full brew bundle list --formula --file=packages/Brewfile | xargs brew info --formula > /dev/null
-          DEV_ENV_TIER=full brew bundle list --cask --file=packages/Brewfile | xargs brew info --cask > /dev/null
+          # shellcheck disable=SC2086
+          {  # listas separadas por palabras a propósito
+            export DEV_ENV_TIER=full
+            formulas="$(brew bundle list --formula --file=packages/Brewfile)"
+            casks="$(brew bundle list --cask --file=packages/Brewfile)"
+            echo "Fórmulas:" $formulas; echo "Casks:" $casks
+            [ -n "$formulas" ]
+            [ -n "$casks" ]
+            brew info --formula $formulas > /dev/null
+            brew info --cask $casks > /dev/null
+          }

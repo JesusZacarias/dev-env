@@ -177,6 +177,7 @@ try {
     Step-Doctor
     Show-ManualChecklist
     Write-Log -Level Ok ("Terminado{0}. Log: {1}" -f ($(if ($DryRun) { ' (dry-run, no se cambió nada)' } else { '' })), $DevEnv.LogFile)
+    exit 0   # sin esto queda el código del último programa (p. ej. winget list: "no instalado")
 } catch {
     Write-Log -Level Error "$($_.Exception.Message)"
     Write-Log -Level Error "Revisa el log: $($DevEnv.LogFile)"

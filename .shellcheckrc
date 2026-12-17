@@ -1,0 +1,5 @@
+# Los lib/*.sh no llevan shebang: se cargan desde bootstrap.sh y doctor.sh.
+shell=bash
+external-sources=true
+# SC2088: "~/..." entre comillas sólo aparece en mensajes, no en rutas.
+disable=SC2088

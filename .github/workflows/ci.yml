@@ -1,0 +1,83 @@
+# Revisa los scripts y simula la instalación en cada sistema. No instala el entorno de verdad.
+# El repo es privado y los minutos de Actions son limitados (Windows y macOS gastan más):
+# lo que se pueda comprobar en Linux, va en el job de Linux.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '*.md', 'vault-template/**']
+  pull_request:
+  schedule:
+    - cron: '17 13 * * 1'   # lunes, 7:17 en el centro de México: detecta cambios externos sin tocar el repo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Revisión de scripts y versiones
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITHUB_TOKEN: ${{ github.token }}   # mise consulta la API de GitHub: evita el límite anónimo
+    steps:
+      - uses: actions/checkout@v7
+      - name: Instalar mise
+        run: |
+          curl -fsSL https://mise.run | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Revisar bash (shellcheck)
+        run: mise x shellcheck@0.12.0 -- bash ci/lint.sh
+      - name: Revisar PowerShell (PSScriptAnalyzer)
+        shell: pwsh
+        run: |
+          Install-PSResource PSScriptAnalyzer -Version 1.25.0 -Repository PSGallery -TrustRepository -Quiet
+          ./ci/lint.ps1
+      - name: Las versiones de mise.toml siguen disponibles en todos los sistemas
+        run: |
+          mkdir "$RUNNER_TEMP/versiones" && cp mise.toml "$RUNNER_TEMP/versiones/" && cd "$RUNNER_TEMP/versiones"
+          MISE_TRUSTED_CONFIG_PATHS="$PWD" mise lock --platform windows-x64,macos-arm64,linux-x64
+      - name: Simular Debian y Fedora
+        run: |
+          ./bootstrap.sh --dry-run --yes --os debian
+          ./bootstrap.sh --dry-run --yes --os fedora
+
+  windows:
+    name: Simulación en Windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Simular la instalación
+        shell: pwsh
+        run: ./bootstrap.ps1 -DryRun -Yes
+      - name: Simular con el instalador gráfico (PowerShell 5.1)
+        shell: pwsh
+        run: ./ci/gui.ps1 -Shots "$env:RUNNER_TEMP/gui"
+      - name: Guardar capturas
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas-instalador
+          path: ${{ runner.temp }}/gui
+          retention-days: 7
+          if-no-files-found: ignore
+
+  macos:
+    name: Simulación en macOS
+    runs-on: macos-latest   # Apple Silicon
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Simular la instalación (bash 3.2 del sistema)
+        run: /bin/bash ./bootstrap.sh --dry-run --yes
+      - name: Los paquetes del Brewfile existen
+        run: |
+          DEV_ENV_TIER=full brew bundle list --formula --file=packages/Brewfile | xargs brew info --formula > /dev/null
+          DEV_ENV_TIER=full brew bundle list --cask --file=packages/Brewfile | xargs brew info --cask > /dev/null

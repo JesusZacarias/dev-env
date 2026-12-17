@@ -27,6 +27,12 @@ Manual completo: `docs/MANUAL.md` (léelo antes de cambios grandes).
 - Simulación: `./bootstrap.sh --dry-run [--os debian|fedora|macos]`, `.\bootstrap.ps1 -DryRun`.
 - Para un fallo, usa la skill `/diagnosticar`.
 
+## CI
+- `.github/workflows/ci.yml`: en cada push a `main`, en cada PR y los lunes. Linux: shellcheck, PSScriptAnalyzer, versiones de `mise.toml`
+  disponibles y simulación de Debian/Fedora. Windows: simulación y `ci/gui.ps1`. macOS: simulación con bash 3.2 y Brewfile.
+- Antes de subir cambios: `mise x shellcheck@0.12.0 -- bash ci/lint.sh`, `ci\lint.ps1` y `ci\gui.ps1`.
+- El repo es privado y los minutos de Windows y macOS cuestan más: lo que se pueda comprobar en Linux, va en ese job.
+
 ## Reglas al modificar
 - bash compatible con 3.2 (macOS): sin arrays asociativos ni `${var,,}`. `.sh` con LF.
 - `.ps1` en UTF-8 con BOM y CRLF (si no, Windows PowerShell 5.1 rompe las tildes). `bootstrap.ps1` debe

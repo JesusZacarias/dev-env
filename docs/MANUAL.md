@@ -425,6 +425,8 @@ dotfiles/      fuente de chezmoi (.chezmoiroot apunta aquí)
 ai/            CLAUDE.md, settings.json, skills/, templates/ -> ~/.claude/
 vault-template/ plantilla de vault nuevo
 docs/          este manual
+ci/            revisiones de scripts y del instalador (las usa GitHub Actions; también se pueden ejecutar a mano)
+.github/       CI: revisa y simula en Linux, Windows y macOS en cada push y los lunes
 ```
 
 Convenciones al modificar scripts:

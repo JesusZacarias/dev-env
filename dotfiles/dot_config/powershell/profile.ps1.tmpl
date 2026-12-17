@@ -42,6 +42,14 @@ Set-Alias lg lazygit
 Set-Alias cc claude
 if (Get-Command btop4win -ErrorAction SilentlyContinue) { Set-Alias btop btop4win }
 
+# cd acepta rutas con espacios sin comillas:  cd C:\Mis Proyectos\app
+# (si la ruta lleva paréntesis, & o ; sigue necesitando comillas)
+Remove-Item Alias:cd -Force -ErrorAction SilentlyContinue
+function cd {
+    param([Parameter(ValueFromRemainingArguments)][Alias('LiteralPath')][string[]]$Path)
+    if ($Path) { Set-Location -Path ($Path -join ' ') } else { Set-Location ~ }
+}
+
 # yazi con "cd al salir": y  (al cerrar yazi te deja en la carpeta donde estabas).
 function y {
     $tmp = [IO.Path]::GetTempFileName()

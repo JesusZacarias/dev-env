@@ -1,5 +1,5 @@
 ﻿# ci/gui.ps1 — Abre el instalador gráfico con Windows PowerShell 5.1 en modo autoprueba (simulación) y comprueba que termina.
-param([string]$Shots = (Join-Path ([IO.Path]::GetTempPath()) 'dev-env-gui'), [int]$TimeoutSec = 180)
+param([string]$Shots = (Join-Path ([IO.Path]::GetTempPath()) 'dev-env-gui'), [int]$TimeoutSec = 120)
 $ErrorActionPreference = 'Stop'
 $gui = Join-Path (Split-Path -Parent $PSScriptRoot) 'installer\DevEnvInstaller.ps1'
 New-Item -ItemType Directory -Force $Shots | Out-Null

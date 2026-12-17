@@ -703,6 +703,11 @@ function Save-Shot([string]$Name) {
 $script:ShotProgress = $false
 if ($env:DEV_ENV_GUI_SHOT) {
     $Window.Add_ContentRendered({
+        # Máquina nueva (p. ej. el CI): el formulario exige nombre y email. Aquí sólo se simula.
+        if (-not $script:Locked) {
+            if (-not $ui.TxtName.Text) { $ui.TxtName.Text = 'Prueba' }
+            if (-not $ui.TxtEmail.Text) { $ui.TxtEmail.Text = 'prueba@example.com' }
+        }
         Save-Shot 'config'
         switch ($env:DEV_ENV_GUI_ACTION) {
             'doctor'   { Start-DoctorOnly }

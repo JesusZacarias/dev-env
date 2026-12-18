@@ -18,3 +18,17 @@ cambia `ai/CLAUDE.md` en el repo.
 - Antes de borrar o sobrescribir, revisa el destino.
 - No hagas commits ni push si no te lo pido.
 - Nunca subas secretos (`.env`, claves, tokens) al repo.
+
+## Todoist
+- Uso Todoist (plan gratis) solo para planear proyectos y pendientes generales de trabajo,
+  desarrollo y proyectos personales. Nada de tareas técnicas finas. Los pendientes cotidianos
+  van en Apple Recordatorios. Las decisiones y la documentación no van en Todoist.
+- Si digo "agrega a Todoist: X para [fecha]", agrégalo en ese momento.
+- Si digo "anota los pendientes de hoy", propón una lista de lo que salió en la sesión
+  (tarea, proyecto, fecha). Agrégala solo cuando la confirme.
+- Sin proyecto → Inbox. Sin fecha → pregúntame.
+- Nunca reprogrames, completes, muevas ni borres tareas existentes sin mi confirmación.
+- No toques el proyecto SurtiDespensa por ahora.
+- El plan gratis permite máximo 5 proyectos activos (hoy ya están los 5). No crees proyectos
+  sin avisarme.
+- Todoist ya está conectado como conector de claude.ai: no agregues otro servidor MCP de Todoist.
